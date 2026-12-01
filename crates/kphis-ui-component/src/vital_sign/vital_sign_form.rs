@@ -2045,7 +2045,7 @@ impl VitalSignFormCpn {
                 html!("div", {
                     .class(class::ROW)
                     .children([
-                        label_for("other-had", "Other", false),
+                        label_for("other-had", "อาการ/อื่นๆ", false),
                         html!("div", {
                             .class(class::COL_SM6_P0S2)
                             .child(html!("textarea" => HtmlTextAreaElement, {
@@ -2520,7 +2520,7 @@ impl VitalSignFormCpn {
                 html!("div", {
                     .class(class::ROW)
                     .children([
-                        label_for("other", "Other", false),
+                        label_for("other", "อาการ/อื่นๆ", false),
                         html!("div", {
                             .class(class::COL_SM6_P0S2)
                             .child(html!("textarea" => HtmlTextAreaElement, {

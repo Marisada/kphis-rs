@@ -161,6 +161,7 @@ impl PrescriptionScreenPage {
     }
 
     fn insert_pharmacist_accept(visit: Rc<PrescriptionVn>, page: Rc<Self>, app: Rc<App>) {
+        log::debug!("insert_pharmacist_accept called");
         app.async_load(
             true,
             clone!(app => async move {
@@ -177,6 +178,8 @@ impl PrescriptionScreenPage {
                             app.alert_app_error(&e).await;
                         }
                     }
+                } else {
+                    log::debug!("app.confirm error");
                 }
             }),
         );
@@ -394,18 +397,16 @@ impl PrescriptionScreenPage {
                                         .attr("name","search_text")
                                         .prop_signal("value", page.search_text.signal_cloned())
                                         .with_node!(element => {
-                                            .event(clone!(page, element => move |_: events::Change| {
+                                            .event(clone!(page => move |_: events::Input| {
                                                 page.search_text.set_neq(element.value());
-                                                page.changed.set_neq(true);
-                                            }))
-                                            .event_with_options(&EventOptions::preventable(), clone!(page => move |event: events::KeyDown| {
-                                                if event.key() == "Enter" {
-                                                    event.prevent_default();
-                                                    page.search_text.set_neq(element.value());
-                                                    page.changed.set_neq(true);
-                                                }
                                             }))
                                         })
+                                        .event_with_options(&EventOptions::preventable(), clone!(page => move |event: events::KeyDown| {
+                                            if event.key() == "Enter" {
+                                                event.prevent_default();
+                                                page.changed.set_neq(true);
+                                            }
+                                        }))
                                     }),
                                 ])
                                 .child(html!("button", {

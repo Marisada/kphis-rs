@@ -44,7 +44,7 @@ pub fn search_btns_general(page: Rc<VitalSignDataCpn>) -> [Dom; 10] {
     ]
 }
 
-pub fn render_vs_result(row: Rc<VitalSign>, vs_id: Mutable<u32>, form_rendered: Mutable<bool>, birth_day: Option<Date>, app: Rc<App>) -> Dom {
+pub fn render_general_result(row: Rc<VitalSign>, vs_id: Mutable<u32>, form_rendered: Mutable<bool>, birth_day: Option<Date>, app: Rc<App>) -> Dom {
     let (full_text, scores) = full_text(row.clone(), birth_day, app.clone());
     let (_vs_datetime_opt, ews_dom, qsofa_dom, sirs_dom) = doms::badge_scores_and_vs_datetime(&scores);
 

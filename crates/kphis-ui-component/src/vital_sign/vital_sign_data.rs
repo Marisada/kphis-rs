@@ -25,9 +25,10 @@ use kphis_util::{
 };
 
 use super::{
-    items_general::{render_vs_result, search_btns_general, table_heads_general},
+    items_general::{render_general_result, search_btns_general, table_heads_general},
     items_labour::{render_lr_result, search_btns_labour, table_heads_labour},
     items_neuro::{render_neuro_result, search_btns_neuro, table_heads_neuro},
+    items_observe::{render_observe_result, search_btns_observe, table_heads_observe},
     items_psychia::{render_psychia_result, search_btns_psychia, table_heads_psychia},
 };
 use crate::gadget::pdf_button::PdfButtons;
@@ -233,6 +234,7 @@ impl VitalSignDataCpn {
                                 VisitTypeId::Ipd(an) | VisitTypeId::PreAdmit(an) => {
                                     let report = match vs_mode {
                                         VsMode::General => SystemReport::IpdVitalSignGeneral,
+                                        VsMode::Observe => SystemReport::IpdVitalSignObserve,
                                         VsMode::Neuro => SystemReport::IpdVitalSignNeuro,
                                         VsMode::Labour => SystemReport::IpdVitalSignLabour,
                                         VsMode::Psychia => SystemReport::IpdVitalSignPsychia,
@@ -295,6 +297,7 @@ impl VitalSignDataCpn {
                                 VisitTypeId::OpdEr(vn, _opd_er_order_master_id) => {
                                     let report = match vs_mode {
                                         VsMode::General => SystemReport::OpdErVitalSignGeneral,
+                                        VsMode::Observe => SystemReport::OpdErVitalSignObserve,
                                         VsMode::Neuro => SystemReport::OpdErVitalSignNeuro,
                                         VsMode::Labour => SystemReport::OpdErVitalSignLabour,
                                         VsMode::Psychia => SystemReport::OpdErVitalSignPsychia,
@@ -400,6 +403,9 @@ impl VitalSignDataCpn {
                             VsMode::General => {
                                 dom.children(search_btns_general(page.clone()))
                             }
+                            VsMode::Observe => {
+                                dom.children(search_btns_observe(page.clone()))
+                            }
                             VsMode::Neuro => {
                                 dom.children(search_btns_neuro(page.clone()))
                             }
@@ -430,6 +436,9 @@ impl VitalSignDataCpn {
                                     match page.vs_mode.get_cloned() {
                                         VsMode::General => {
                                             dom.children(table_heads_general())
+                                        }
+                                        VsMode::Observe => {
+                                            dom.children(table_heads_observe())
                                         }
                                         VsMode::Neuro => {
                                             dom.children(table_heads_neuro())
@@ -497,11 +506,15 @@ impl VitalSignDataCpn {
                                         "[OAS]" => vs.aggression_oas.as_ref().and_then(|concat| concat.split(',').nth(0)).is_some(),
                                         "[CIWA]" => vs.alcohol_ciwa.as_ref().and_then(|concat| concat.split(',').nth(0)).is_some(),
                                         "[AWS]" => vs.alcohol_aws.as_ref().and_then(|concat| concat.split(',').nth(0)).is_some(),
+                                        "[OTHER]" => vs.other.is_some(),
                                         _ => true,
                                     }).then(|| {
                                         match page.vs_mode.get_cloned() {
                                             VsMode::General => {
-                                                render_vs_result(vs, vs_id.clone(), form_rendered.clone(), birth_day, app.clone())
+                                                render_general_result(vs, vs_id.clone(), form_rendered.clone(), birth_day, app.clone())
+                                            }
+                                            VsMode::Observe => {
+                                                render_observe_result(vs, vs_id.clone(), form_rendered.clone(), birth_day, app.clone())
                                             }
                                             VsMode::Labour => {
                                                 render_lr_result(vs, vs_id.clone(), form_rendered.clone(), birth_day, app.clone())
@@ -633,6 +646,19 @@ impl VitalSignDataCpn {
                     .attr("for", "mode-general")
                     .child(html!("i", {.class(class::FA_HEARTBEAT)}))
                     .text(" ทั่วไป")
+                }),
+                html!("input" => HtmlInputElement, {
+                    .attr("type", "radio")
+                    .class("btn-check")
+                    .attr("id", "mode-observe")
+                    .attr("autocomplete","off")
+                    .apply(Self::vs_mode_radio_opt_match(VsMode::Observe, page.clone()))
+                }),
+                html!("label", {
+                    .class(class::BTN_BLUEO)
+                    .attr("for", "mode-observe")
+                    .child(html!("i", {.class(class::FA_CLIPBOARD)}))
+                    .text(" สังเกตอาการ")
                 }),
                 html!("input" => HtmlInputElement, {
                     .attr("type", "radio")

@@ -343,7 +343,10 @@ pub fn string_value_end(mutable: Mutable<String>, changed: Mutable<bool>) -> imp
     move |dom| {
         with_node!(dom, element => {
             .prop_signal("value", mutable.signal_cloned())
-            .event(clone!(element, mutable, changed => move |_: events::Change| with_string(&element.value(), mutable.clone(), changed.clone())))
+            .event(clone!(element, mutable, changed => move |_: events::Change| {
+                // KeyDown 'Enter' then Changed will do nothing because mutable not change again
+                with_string(&element.value(), mutable.clone(), changed.clone())
+            }))
             .event_with_options(&EventOptions::preventable(), move |event: events::KeyDown| {
                 if event.key() == "Enter" {
                     event.prevent_default();
@@ -372,7 +375,10 @@ pub fn opt_string_value_end(mutable: Mutable<Option<String>>, changed: Mutable<b
     move |dom| {
         with_node!(dom, element => {
             .prop_signal("value", mutable.signal_cloned().map(|v| v.unwrap_or_default()))
-            .event(clone!(element, mutable, changed => move |_: events::Change| with_string_opt(&element.value(), mutable.clone(), changed.clone())))
+            .event(clone!(element, mutable, changed => move |_: events::Change| {
+                // KeyDown 'Enter' then Changed will do nothing because mutable not change again
+                with_string_opt(&element.value(), mutable.clone(), changed.clone())
+            }))
             .event_with_options(&EventOptions::preventable(), move |event: events::KeyDown| {
                 if !element.is_textarea() && event.key() == "Enter" {
                     event.prevent_default();
