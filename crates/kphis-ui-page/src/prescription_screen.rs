@@ -1198,6 +1198,7 @@ impl PrescriptionScreenPage {
                         if visit.vn.is_some() && app.endpoint_is_allow(&Method::POST, &EndPoint::PrescrptionScreen, false) {
                             let edit_btn_opt = if visit.pharmacist_check_time.is_none() {
                                 Some(html!("button" => HtmlButtonElement, {
+                                    .attr("type", "button")
                                     .apply(|d| {
                                         if visit.pharmacist_accept_time.is_some() {
                                             d.class(class::BTN_R_REDO)
@@ -1266,6 +1267,7 @@ impl PrescriptionScreenPage {
                         if allow_patch && visit.vn.is_some() && visit.pharmacist_accept_time.is_some() {
                             let edit_btn_opt = if visit.pharmacist_done_time.is_none() {
                                 Some(html!("button" => HtmlButtonElement, {
+                                    .attr("type", "button")
                                     .apply(|d| {
                                         if visit.pharmacist_check_time.is_some() {
                                             d.class(class::BTN_R_REDO)
@@ -1333,6 +1335,7 @@ impl PrescriptionScreenPage {
                     .apply(|dom| {
                         if allow_patch && visit.vn.is_some() && visit.pharmacist_accept_time.is_some() && visit.pharmacist_check_time.is_some(){
                             let edit_btn = html!("button" => HtmlButtonElement, {
+                                .attr("type", "button")
                                 .apply(|d| {
                                         if visit.pharmacist_done_time.is_some() {
                                             d.class(class::BTN_R_REDO)
@@ -1404,6 +1407,7 @@ impl PrescriptionScreenPage {
                             let is_ok = visit.postal_status.as_ref().map(|s| s == "Y");
                             let edit_btn_opt = allow_patch.then(|| {
                                 html!("button" => HtmlButtonElement, {
+                                    .attr("type", "button")
                                     .apply(|d| {
                                         match is_ok {
                                             Some(true) => {
@@ -1588,6 +1592,7 @@ impl PrescriptionScreenPage {
                             .apply(|dom| {
                                 let edit_btn_opt = allow_patch.then(|| {
                                     html!("button" => HtmlButtonElement, {
+                                        .attr("type", "button")
                                         .class(class::BTN_R_BLUE)
                                         .text("บันทึก")
                                         .apply(mixins::click_with_loader_checked_or_true_disable_signal(clone!(app, page, visit => move || {
@@ -1613,6 +1618,7 @@ impl PrescriptionScreenPage {
                                                     d.child_signal(page.telemed_changed.signal().map(clone!(page, visit => move |telemed_changed| {
                                                         telemed_changed.then(|| {
                                                             html!("button" => HtmlButtonElement, {
+                                                                .attr("type", "button")
                                                                 .class(class::BTN_R_GRAY)
                                                                 .text("ยกเลิก")
                                                                 .event(clone!(page, visit => move |_:events::Click| {
@@ -1676,6 +1682,7 @@ impl PrescriptionScreenPage {
             .apply(|dom| {
                 let edit_btn_opt = allow_patch.then(|| {
                     html!("button" => HtmlButtonElement, {
+                        .attr("type", "button")
                         .class(class::BTN_R_BLUE)
                         .text("บันทึก")
                         .apply(mixins::click_with_loader_checked_or_true_disable_signal(clone!(app, page, visit => move || {
@@ -1703,6 +1710,7 @@ impl PrescriptionScreenPage {
                                     d.child_signal(page.pharmacy_care_changed.signal().map(clone!(page, visit => move |pharmacy_care_changed| {
                                         pharmacy_care_changed.then(|| {
                                             html!("button" => HtmlButtonElement, {
+                                                .attr("type", "button")
                                                 .class(class::BTN_R_GRAY)
                                                 .text("ยกเลิก")
                                                 .event(clone!(page, visit => move |_:events::Click| {
