@@ -25,6 +25,7 @@ use crate::{
 pub enum VsMode {
     #[default]
     General,
+    Observe,
     Labour,
     Neuro,
     Psychia,

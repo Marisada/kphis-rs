@@ -5,7 +5,7 @@
 #let pt = data.at("patient",default: none)
 #if pt == none { pt = get_patient_main(data.id) }
 #let vs_data = data.at("vs",default: none)
-#if vs_data == none {vs_data = json(api + "ipd/vital-sign?an=" + data.id)}
+#if vs_data == none {vs_data = json(api + "opd-er/vital-sign?opd_er_order_master_id=" + str(pt.opd_er_order_master_id))}
 // PREPARED FUNCTIONS
 #let pupil(i) = {
   ((i == 1,"RTL"),

@@ -30,7 +30,14 @@ use crate::{new_app, replace_body};
 #[wasm_bindgen_test]
 async fn test_items_general_cpn() {
     let app = new_app();
-    let dom = kphis_ui_component::vital_sign::items_general::render_vs_result(Rc::new(kphis_model::vital_sign::VitalSign::demo()), Mutable::new(1), Mutable::new(false), Some(date!(2000 - 12 - 31)), app);
+    let dom = kphis_ui_component::vital_sign::items_general::render_general_result(Rc::new(kphis_model::vital_sign::VitalSign::demo()), Mutable::new(1), Mutable::new(false), Some(date!(2000 - 12 - 31)), app);
+    replace_body(dom).await;
+}
+
+#[wasm_bindgen_test]
+async fn test_items_observe_cpn() {
+    let app = new_app();
+    let dom = kphis_ui_component::vital_sign::items_observe::render_observe_result(Rc::new(kphis_model::vital_sign::VitalSign::demo()), Mutable::new(1), Mutable::new(false), Some(date!(2000 - 12 - 31)), app);
     replace_body(dom).await;
 }
 

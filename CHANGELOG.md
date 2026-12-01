@@ -1,3 +1,8 @@
+## 0.5.3 (2026-12-01)
+> - Fix `OnChange` + `OnKeyDown` event in the same input box to call the API twice
+> - Add `Observe` to vital-sign UI component
+> - Add `ipd-vital-sign-observe` and `opd-er-vital-sign-observe` report
+
 ## 0.5.2 (2026-11-23)
 > - Fix template-nurse-note non-increment index sql insertion
 > - Include VN of AN in lab and xray

@@ -148,18 +148,16 @@ impl IpdSearchPatientDrPage {
                                         .attr("size","4")
                                         .prop_signal("value", page.passcode.signal_cloned())
                                         .with_node!(element => {
-                                            .event(clone!(page, element => move |_: events::Change| {
+                                            .event(clone!(page => move |_: events::Input| {
                                                 page.passcode.set_neq(element.value());
-                                                page.changed.set_neq(true);
-                                            }))
-                                            .event_with_options(&EventOptions::preventable(), clone!(page => move |event: events::KeyDown| {
-                                                if event.key() == "Enter" {
-                                                    event.prevent_default();
-                                                    page.passcode.set_neq(element.value());
-                                                    page.changed.set_neq(true);
-                                                }
                                             }))
                                         })
+                                        .event_with_options(&EventOptions::preventable(), clone!(page => move |event: events::KeyDown| {
+                                            if event.key() == "Enter" {
+                                                event.prevent_default();
+                                                page.changed.set_neq(true);
+                                            }
+                                        }))
                                     }),
                                 ])
                                 .apply_if(allow_passcode, |dom| {

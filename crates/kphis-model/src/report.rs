@@ -561,6 +561,7 @@ pub enum SystemReport {
     IpdSummaryAudit,
     IpdTPR,
     IpdVitalSignGeneral,
+    IpdVitalSignObserve,
     IpdVitalSignNeuro,
     IpdVitalSignLabour,
     IpdVitalSignPsychia,
@@ -577,6 +578,7 @@ pub enum SystemReport {
     OpdErMedReconciliation,
     OpdErOrder,
     OpdErVitalSignGeneral,
+    OpdErVitalSignObserve,
     OpdErVitalSignNeuro,
     OpdErVitalSignLabour,
     OpdErVitalSignPsychia,
@@ -599,6 +601,7 @@ impl SystemReport {
             SystemReport::IpdPartograph,
             SystemReport::IpdPartographWho,
             SystemReport::IpdVitalSignGeneral,
+            SystemReport::IpdVitalSignObserve,
             SystemReport::IpdVitalSignNeuro,
             SystemReport::IpdVitalSignLabour,
             SystemReport::IpdVitalSignPsychia,
@@ -624,6 +627,7 @@ impl SystemReport {
             SystemReport::OpdErMedReconciliation,
             SystemReport::OpdErOrder,
             SystemReport::OpdErVitalSignGeneral,
+            SystemReport::OpdErVitalSignObserve,
             SystemReport::OpdErVitalSignNeuro,
             SystemReport::OpdErVitalSignLabour,
             SystemReport::OpdErVitalSignPsychia,
@@ -664,6 +668,7 @@ impl SystemReport {
             "ipd-summary-audit" => Some(Self::IpdSummaryAudit),
             "ipd-tpr" => Some(Self::IpdTPR),
             "ipd-vital-sign-general" => Some(Self::IpdVitalSignGeneral),
+            "ipd-vital-sign-observe" => Some(Self::IpdVitalSignObserve),
             "ipd-vital-sign-neuro" => Some(Self::IpdVitalSignNeuro),
             "ipd-vital-sign-labour" => Some(Self::IpdVitalSignLabour),
             "ipd-vital-sign-psychia" => Some(Self::IpdVitalSignPsychia),
@@ -680,6 +685,7 @@ impl SystemReport {
             "opd-er-med-reconciliation" => Some(Self::OpdErMedReconciliation),
             "opd-er-order" => Some(Self::OpdErOrder),
             "opd-er-vital-sign-general" => Some(Self::OpdErVitalSignGeneral),
+            "opd-er-vital-sign-observe" => Some(Self::OpdErVitalSignObserve),
             "opd-er-vital-sign-neuro" => Some(Self::OpdErVitalSignNeuro),
             "opd-er-vital-sign-labour" => Some(Self::OpdErVitalSignLabour),
             "opd-er-vital-sign-psychia" => Some(Self::OpdErVitalSignPsychia),
@@ -714,6 +720,7 @@ impl SystemReport {
             Self::IpdSummaryAudit => "ipd-summary-audit",
             Self::IpdTPR => "ipd-tpr",
             Self::IpdVitalSignGeneral => "ipd-vital-sign-general",
+            Self::IpdVitalSignObserve => "ipd-vital-sign-observe",
             Self::IpdVitalSignNeuro => "ipd-vital-sign-neuro",
             Self::IpdVitalSignLabour => "ipd-vital-sign-labour",
             Self::IpdVitalSignPsychia => "ipd-vital-sign-psychia",
@@ -730,6 +737,7 @@ impl SystemReport {
             Self::OpdErMedReconciliation => "opd-er-med-reconciliation",
             Self::OpdErOrder => "opd-er-order",
             Self::OpdErVitalSignGeneral => "opd-er-vital-sign-general",
+            Self::OpdErVitalSignObserve => "opd-er-vital-sign-observe",
             Self::OpdErVitalSignNeuro => "opd-er-vital-sign-neuro",
             Self::OpdErVitalSignLabour => "opd-er-vital-sign-labour",
             Self::OpdErVitalSignPsychia => "opd-er-vital-sign-psychia",
@@ -763,6 +771,7 @@ impl SystemReport {
             Self::IpdSummaryAudit => "IPD Summary/Coding Audit",
             Self::IpdTPR => "IPD T.P.R. Chart",
             Self::IpdVitalSignGeneral => "IPD Vital Sign",
+            Self::IpdVitalSignObserve => "IPD Observe Vital Sign",
             Self::IpdVitalSignNeuro => "IPD Neurologic Vital Sign",
             Self::IpdVitalSignLabour => "IPD Labour Vital Sign",
             Self::IpdVitalSignPsychia => "IPD Psychiatric Vital Sign",
@@ -779,6 +788,7 @@ impl SystemReport {
             Self::OpdErMedReconciliation => "OPD/ER Medical Reconciliation",
             Self::OpdErOrder => "OPD/ER Order",
             Self::OpdErVitalSignGeneral => "OPD/ER Vital Sign",
+            Self::OpdErVitalSignObserve => "OPD/ER Observe Vital Sign",
             Self::OpdErVitalSignNeuro => "OPD/ER Neurologic Vital Sign",
             Self::OpdErVitalSignLabour => "OPD/ER Labour Vital Sign",
             Self::OpdErVitalSignPsychia => "OPD/ER Psychiatric Vital Sign",
@@ -811,6 +821,7 @@ impl SystemReport {
             | Self::IpdSummaryAudit
             | Self::IpdTPR
             | Self::IpdVitalSignGeneral
+            | Self::IpdVitalSignObserve
             | Self::IpdVitalSignNeuro
             | Self::IpdVitalSignLabour
             | Self::IpdVitalSignPsychia => "AN",
@@ -826,6 +837,7 @@ impl SystemReport {
             | Self::OpdErMedReconciliation
             | Self::OpdErOrder
             | Self::OpdErVitalSignGeneral
+            | Self::OpdErVitalSignObserve
             | Self::OpdErVitalSignNeuro
             | Self::OpdErVitalSignLabour
             | Self::OpdErVitalSignPsychia => "VN",
@@ -857,6 +869,7 @@ impl SystemReport {
             | Self::IpdSummaryAudit
             | Self::IpdTPR
             | Self::IpdVitalSignGeneral
+            | Self::IpdVitalSignObserve
             | Self::IpdVitalSignNeuro
             | Self::IpdVitalSignLabour
             | Self::IpdVitalSignPsychia => "id^AN^str",
@@ -872,6 +885,7 @@ impl SystemReport {
             | Self::OpdErMedReconciliation
             | Self::OpdErOrder
             | Self::OpdErVitalSignGeneral
+            | Self::OpdErVitalSignObserve
             | Self::OpdErVitalSignNeuro
             | Self::OpdErVitalSignLabour
             | Self::OpdErVitalSignPsychia => "id^VN^str",
