@@ -191,6 +191,7 @@ impl TypstReport {
         if exists.has_data_vital_sign {
             reports.push((TypstReport::from_system_with_coercion(SystemReport::IpdVitalSignGeneral, report_coercions), an.to_owned()));
             reports.push((TypstReport::from_system_with_coercion(SystemReport::IpdVitalSignNeuro, report_coercions), an.to_owned()));
+            reports.push((TypstReport::from_system_with_coercion(SystemReport::IpdVitalSignObserve, report_coercions), an.to_owned()));
         }
         if exists.has_data_vital_sign {
             reports.push((TypstReport::from_system_with_coercion(SystemReport::IpdTPR, report_coercions), an.to_owned()));
@@ -314,6 +315,7 @@ impl TypstReport {
             reports.push((TypstReport::from_system_with_coercion(SystemReport::IpdVitalSignGeneral, report_coercions), an.to_owned()));
             reports.push((TypstReport::from_system_with_coercion(SystemReport::IpdVitalSignNeuro, report_coercions), an.to_owned()));
             reports.push((TypstReport::from_system_with_coercion(SystemReport::IpdVitalSignLabour, report_coercions), an.to_owned()));
+            reports.push((TypstReport::from_system_with_coercion(SystemReport::IpdVitalSignObserve, report_coercions), an.to_owned()));
         }
         if exists.has_data_vital_sign {
             reports.push((TypstReport::from_system_with_coercion(SystemReport::IpdTPR, report_coercions), an.to_owned()));
@@ -435,6 +437,7 @@ impl TypstReport {
             reports.push((TypstReport::from_system_with_coercion(SystemReport::IpdVitalSignGeneral, report_coercions), an.to_owned()));
             reports.push((TypstReport::from_system_with_coercion(SystemReport::IpdVitalSignNeuro, report_coercions), an.to_owned()));
             reports.push((TypstReport::from_system_with_coercion(SystemReport::IpdVitalSignPsychia, report_coercions), an.to_owned()));
+            reports.push((TypstReport::from_system_with_coercion(SystemReport::IpdVitalSignObserve, report_coercions), an.to_owned()));
         }
         if exists.has_data_vital_sign {
             reports.push((TypstReport::from_system_with_coercion(SystemReport::IpdTPR, report_coercions), an.to_owned()));

@@ -22,7 +22,7 @@
 }
 // PREPARED VARIABLES
 #let vs_data = vs_data.filter(vs => {
-  vs.vs_datetime != none and (vs.bt != none or vs.pr != none or vs.rr != none or vs.sbp != none or vs.dbp != none or vs.sat != none)
+  vs.vs_datetime != none and vs.other != none and (vs.bt != none or vs.pr != none or vs.rr != none or vs.sbp != none or vs.dbp != none or vs.sat != none)
 }).sorted(key:vs => parse_dt(vs.vs_datetime))
 // RENDER
 #set text(font:"TH Sarabun New",size:12pt)
@@ -43,12 +43,17 @@
   cols.insert(6,24pt)
   headers.insert(6,table_h[O#sub("2")RA])
 }
-#table(columns:cols,stroke:.5pt, table.header(..headers), ..vs_data.map(vs => {
-  let items = item(vs)
-  if has_o2 {items.insert(7,table.cell(align:center+horizon,
-    if vs.o2_name == none [Room Air] 
-    else if vs.o2_name == "Tube" [#vs.tube_name#if vs.tube_no != none [ #calc.round(decimal(vs.tube_no))]#if vs.tube_mark != none [ d#calc.round(decimal(vs.tube_mark))]]
-    else [#vs.o2_name#if vs.o2_flow != none [ #calc.round(decimal(vs.o2_flow))LPM]#if vs.fio2 != none [ #calc.round(decimal(vs.fio2),digits:1)]]))}
-  if has_o2ra {items.insert(6,cell(vs.sat_room_air))}
-  items
-}).flatten())
+#let rows = if vs_data.len() == 0 {
+  (table.cell(colspan:cols.len(),align:center,inset:9pt,[ไม่มีข้อมูล]),)
+} else {
+  vs_data.map(vs => {
+    let items = item(vs)
+    if has_o2 {items.insert(7,table.cell(align:center+horizon,
+      if vs.o2_name == none [Room Air] 
+      else if vs.o2_name == "Tube" [#vs.tube_name#if vs.tube_no != none [ #calc.round(decimal(vs.tube_no))]#if vs.tube_mark != none [ d#calc.round(decimal(vs.tube_mark))]]
+      else [#vs.o2_name#if vs.o2_flow != none [ #calc.round(decimal(vs.o2_flow))LPM]#if vs.fio2 != none [ #calc.round(decimal(vs.fio2),digits:1)]]))}
+    if has_o2ra {items.insert(6,cell(vs.sat_room_air))}
+    items
+  }).flatten()
+}
+#table(columns:cols,stroke:.5pt, table.header(..headers), ..rows)

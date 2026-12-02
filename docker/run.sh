@@ -2,6 +2,7 @@
 DIR=$(pwd)
 
 docker run -d --name kphis -p 80:80 -p 443:443 --restart=always \
+    --log-driver local --log-opt mode=non-blocking --log-opt max-buffer-size=4m \
     --network=paperless-net --ip 172.18.0.2 \
     -v ${DIR}/volume:/volume \
     --init kphis public

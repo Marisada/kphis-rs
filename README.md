@@ -726,6 +726,7 @@ docker network create --subnet=172.18.0.0/24 paperless-net
 - kphis-rs: `172.18.0.2`
     ```sh
     docker run -d --name kphis -p 80:80 --restart=always \
+        --log-driver local --log-opt mode=non-blocking --log-opt max-buffer-size=4m \
         --network=paperless-net --ip 172.18.0.2 \
         -v kphis/volume:/volume \
         --init kphis public
