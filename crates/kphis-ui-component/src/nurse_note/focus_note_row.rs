@@ -99,7 +99,8 @@ pub fn render(i: usize, note_tuple: Rc<(VisitTypeId, Rc<FocusNote>)>, parent_foc
                                     }))
                                 } else {
                                     fcl.children([
-                                        html!("b", {.text("A : -")}),
+                                        html!("b", {.text("Assessment")}),
+                                        text(" : -"),
                                         html!("div"),
                                     ])
                                 }
@@ -180,8 +181,7 @@ pub fn render(i: usize, note_tuple: Rc<(VisitTypeId, Rc<FocusNote>)>, parent_foc
                                 } else {
                                     eva.children([
                                         html!("b", {.text("Evaluation")}),
-                                        html!("br"),
-                                        text("-"),
+                                        text(" : -"),
                                         html!("div"),
                                     ])
                                 }

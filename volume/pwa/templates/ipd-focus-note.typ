@@ -42,6 +42,6 @@
   foreground: watermark(77pt),
 )
 #table(columns:(60pt,42pt,3fr,5fr,120pt),stroke:.5pt,
-  table.header(table_h[วัน เดือน ปี#linebreak()เวลา],table_h[ประเภท#linebreak()ผู้ป่วย],table_h[Focus],table_h[บันทึกความก้าวหน้าทางการพยาบาล#linebreak()A:Assessment, I:Intervention, E:Evaluation],table_h[ผู้บันทึก#linebreak()ตำแหน่ง]),
+  table.header(table_h[วัน เดือน ปี#linebreak()เวลา],table_h[ประเภท#linebreak()ผู้ป่วย],table_h[Focus],table_h[บันทึกความก้าวหน้าทางการพยาบาล#linebreak()Assessment, Intervention, Evaluation],table_h[ผู้บันทึก#linebreak()ตำแหน่ง]),
   ..rows
 )

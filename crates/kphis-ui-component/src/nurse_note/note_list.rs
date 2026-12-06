@@ -412,7 +412,7 @@ impl NoteListCpn {
                                         html!("th", {.attr("scope", "col").text("ประเภทผู้ป่วย")}),
                                         html!("th", {.attr("scope", "col").text("Focus")}),
                                         html!("th", {.attr("scope", "col").text("Assessment, Intervention, Evaluation")}),
-                                        html!("th", {.attr("scope", "col").style("min-width","95px").text("ผู้บันทึก")}),
+                                        html!("th", {.attr("scope", "col").style("min-width","100px").text("ผู้บันทึก")}),
                                     ])
                                 }))
                             }),
