@@ -411,7 +411,7 @@ impl NoteListCpn {
                                         html!("th", {.attr("scope", "col").style("min-width","105px").text("วันที่/เวลา")}),
                                         html!("th", {.attr("scope", "col").text("ประเภทผู้ป่วย")}),
                                         html!("th", {.attr("scope", "col").text("Focus")}),
-                                        html!("th", {.attr("scope", "col").text("A,I,E")}),
+                                        html!("th", {.attr("scope", "col").text("Assessment, Intervention, Evaluation")}),
                                         html!("th", {.attr("scope", "col").style("min-width","95px").text("ผู้บันทึก")}),
                                     ])
                                 }))

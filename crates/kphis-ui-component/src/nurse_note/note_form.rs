@@ -591,6 +591,7 @@ impl NurseNoteFormCpn {
                                                         .style("top","30px")
                                                         .style("right","40px")
                                                         .child(html!("i", {.class(class::FA_HEARTBEAT)}))
+                                                        .attr("title","สัญญาณชีพ")
                                                         .event(clone!(app, page => move |_: events::Click| {
                                                             page.vs_selector_modal.set(Some(VsSelector::new(
                                                                 false,
@@ -616,6 +617,7 @@ impl NurseNoteFormCpn {
                                                         .style("top","30px")
                                                         .style("right","0px")
                                                         .child(html!("i", {.class(class::FA_DROPLET)}))
+                                                        .attr("title","สมดุลน้ำ")
                                                         .event(clone!(app, page => move |_: events::Click| {
                                                             page.io_selector_modal.set(Some(IoSelector::new(
                                                                 false,
@@ -636,6 +638,7 @@ impl NurseNoteFormCpn {
                                                     .style("top","65px")
                                                     .style("right","0px")
                                                     .child(html!("i", {.class(class::FA_FLASK)}))
+                                                    .attr("title","ผลตรวจแลป")
                                                     .event(clone!(app, page => move |_: events::Click| {
                                                         page.lab_selector_modal.set(Some(LabSelector::new(
                                                             false,
@@ -909,6 +912,7 @@ impl NurseNoteFormCpn {
                                                         .style("top","30px")
                                                         .style("right","40px")
                                                         .child(html!("i", {.class(class::FA_HEARTBEAT)}))
+                                                        .attr("title","สัญญาณชีพ")
                                                         .event(clone!(app, page => move |_: events::Click| {
                                                             page.vs_selector_modal.set(Some(VsSelector::new(
                                                                 false,
@@ -934,6 +938,7 @@ impl NurseNoteFormCpn {
                                                         .style("top","30px")
                                                         .style("right","00px")
                                                         .child(html!("i", {.class(class::FA_DROPLET)}))
+                                                        .attr("title","สมดุลน้ำ")
                                                         .event(clone!(app, page => move |_: events::Click| {
                                                             page.io_selector_modal.set(Some(IoSelector::new(
                                                                 false,
@@ -954,6 +959,7 @@ impl NurseNoteFormCpn {
                                                     .style("top","65px")
                                                     .style("right","0px")
                                                     .child(html!("i", {.class(class::FA_FLASK)}))
+                                                    .attr("title","ผลตรวจแลป")
                                                     .event(clone!(app, page => move |_: events::Click| {
                                                         page.lab_selector_modal.set(Some(LabSelector::new(
                                                             false,
@@ -1023,7 +1029,7 @@ impl NurseNoteFormCpn {
                                         html!("label", {
                                             .class(class::COL_SM3_R_P0)
                                             .attr("for", "other")
-                                            .text("อื่น ๆ")
+                                            .text("หมายเหตุ")
                                         }),
                                         html!("div", {
                                             .class("col-sm-9")

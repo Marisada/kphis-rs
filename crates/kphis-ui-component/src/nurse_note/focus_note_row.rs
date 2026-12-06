@@ -27,6 +27,8 @@ pub fn render(i: usize, note_tuple: Rc<(VisitTypeId, Rc<FocusNote>)>, parent_foc
         _ => String::new(),
     };
 
+    let is_full_mutable = Mutable::new(false);
+
     html!("tr", {
         .child(html!("td", {.class("text-center").text(&(i + 1).to_string())}))
         .apply(|dom| {
@@ -62,7 +64,7 @@ pub fn render(i: usize, note_tuple: Rc<(VisitTypeId, Rc<FocusNote>)>, parent_foc
                 .class("p-0")
                 .child(html!("div", {
                     .class("p-2")
-                    .style("max-height","30vh")
+                    .style_signal("max-height", is_full_mutable.signal().map(|is_full| if is_full {"none"} else {"30vh"}))
                     .style("overflow-y","auto")
                     .child(html!("div", {
                         .style("white-space","pre-wrap")
@@ -82,7 +84,7 @@ pub fn render(i: usize, note_tuple: Rc<(VisitTypeId, Rc<FocusNote>)>, parent_foc
                                     ImageUsage::OpdErFocusNoteAssessment
                                 };
                                 if let Some(assessment) = &note.assessment {
-                                    fcl.child(html!("B", {.text("A : ")}))
+                                    fcl.child(html!("b", {.text("Assessment")}))
                                     .child(html!("br"))
                                     .children(doms::square_bracket_to_span(assessment))
                                     .child(html!("div", {
@@ -97,12 +99,12 @@ pub fn render(i: usize, note_tuple: Rc<(VisitTypeId, Rc<FocusNote>)>, parent_foc
                                     }))
                                 } else {
                                     fcl.children([
-                                        html!("B", {.text("A : -")}),
+                                        html!("b", {.text("A : -")}),
                                         html!("div"),
                                     ])
                                 }
                             })
-                            .child(html!("B", {.text("I :")}))
+                            .child(html!("b", {.text("Intervention")}))
                             .child(html!("br"))
                             .apply(|intvt| {
                                 if let Some(intvts) = &note.intvts {
@@ -126,10 +128,6 @@ pub fn render(i: usize, note_tuple: Rc<(VisitTypeId, Rc<FocusNote>)>, parent_foc
                                         ints.push(html!("br"));
                                         ints
                                     }))
-                                    // .apply_if(intvts_len > 0, |sp| sp.child(text(", ")))
-                                    // .apply_if(note.intvt_text.is_some(), |intvt_txt| {
-                                    //     intvt_txt.children(doms::square_bracket_to_span(&note.intvt_text.clone().unwrap_or_default()))
-                                    // })
                                 } else {
                                     intvt
                                 }
@@ -141,7 +139,6 @@ pub fn render(i: usize, note_tuple: Rc<(VisitTypeId, Rc<FocusNote>)>, parent_foc
                                         id_name.trim().split('^').next_back().map(|name| {
                                             let mut ds = vec![text("- ")];
                                             ds.push(text(name));
-                                            // ds.extend(doms::square_bracket_to_span(name));
                                             ds.push(html!("br"));
                                             ds
                                         }).unwrap_or_default()
@@ -153,8 +150,7 @@ pub fn render(i: usize, note_tuple: Rc<(VisitTypeId, Rc<FocusNote>)>, parent_foc
                             .apply(|dlc_txt| {
                                 if let Some(dlc_text) = &note.dlc_text {
                                     let mut ds = vec![text("- ")];
-                                    ds.push(text(dlc_text));
-                                    // ds.extend(doms::square_bracket_to_span(dlc_text));
+                                    ds.push(text(dlc_text.trim_start_matches("- ")));
                                     ds.push(html!("br"));
                                     dlc_txt.children(ds)
                                 } else {
@@ -168,7 +164,8 @@ pub fn render(i: usize, note_tuple: Rc<(VisitTypeId, Rc<FocusNote>)>, parent_foc
                                     ImageUsage::OpdErFocusNoteEvaluation
                                 };
                                 if let Some(evalution) = &note.evalution {
-                                    eva.child(html!("B", {.text("E : ")}))
+                                    eva.child(html!("b", {.text("Evaluation")}))
+                                    .child(html!("br"))
                                     .children(doms::square_bracket_to_span(evalution))
                                     .child(html!("div", {
                                         .child(ImageCpn::render("170px", ImageCpn::new_with_key(
@@ -182,15 +179,16 @@ pub fn render(i: usize, note_tuple: Rc<(VisitTypeId, Rc<FocusNote>)>, parent_foc
                                     }))
                                 } else {
                                     eva.children([
-                                        html!("B", {.text("E : -")}),
+                                        html!("b", {.text("Evaluation")}),
+                                        html!("br"),
+                                        text("-"),
                                         html!("div"),
                                     ])
                                 }
                             })
                             .apply(|oth| {
                                 if let Some(other) = &note.other {
-                                    oth.child(html!("br"))
-                                    .child(html!("B", {.text("หมายเหตุ : ")}))
+                                    oth.child(html!("b", {.text("หมายเหตุ : ")}))
                                     .children(doms::square_bracket_to_span(other))
                                 } else {
                                     oth
@@ -224,8 +222,10 @@ pub fn render(i: usize, note_tuple: Rc<(VisitTypeId, Rc<FocusNote>)>, parent_foc
                                         .apply_if(app.doctor_code().map(|code| code == note.doctorcode.clone().unwrap_or_default()).unwrap_or_default(), |d|{
                                             d.child(html!("button", {
                                                 .attr("type", "button")
-                                                .class(class::BTN_SM_L_GRAY)
+                                                .class(class::BTN_SM_GOLD)
+                                                .class("m-1")
                                                 .child(html!("i", {.class(class::FA_EDIT)}))
+                                                .text(" แก้ไข")
                                                 .event(clone!(parent_fcnote, note => move |_: events::Click| {
                                                     parent_fcnote.set(Some(note.clone()));
                                                 }))
@@ -234,7 +234,9 @@ pub fn render(i: usize, note_tuple: Rc<(VisitTypeId, Rc<FocusNote>)>, parent_foc
                                         .child(html!("button", {
                                             .attr("type", "button")
                                             .class(class::BTN_SM_GRAY)
+                                            .class("m-1")
                                             .child(html!("i", {.class(class::FA_CLONE)}))
+                                            .text(" คัดลอก")
                                             .event(clone!(parent_fcnote, note => move |_: events::Click| {
                                                 let now = js_now();
                                                 let mut new_note = note.deref().to_owned();
@@ -245,6 +247,22 @@ pub fn render(i: usize, note_tuple: Rc<(VisitTypeId, Rc<FocusNote>)>, parent_foc
                                                 new_note.user_name = None;
                                                 new_note.entryposition = None;
                                                 parent_fcnote.set(Some(Rc::new(new_note)));
+                                            }))
+                                        }))
+                                        .child(html!("button", {
+                                            .attr("type", "button")
+                                            .class(class::BTN_SM_CYAN)
+                                            .class("m-1")
+                                            .child_signal(is_full_mutable.signal().map(|is_full| {
+                                                if is_full {
+                                                    Some(html!("i", {.class(class::FA_MIN)}))
+                                                } else {
+                                                    Some(html!("i", {.class(class::FA_MAX)}))
+                                                }
+                                            }))
+                                            .text_signal(is_full_mutable.signal().map(|is_full| if is_full {" ย่อ"} else {" ขยาย"}))
+                                            .event(clone!(is_full_mutable => move |_: events::Click| {
+                                                is_full_mutable.set(!is_full_mutable.get());
                                             }))
                                         }))
                                     })
