@@ -83,7 +83,7 @@ pub fn sql_and_filter(params: IpdSearchPatientNurseRequest, hlen: usize, alen: u
 //         WHERE an=ipt.an GROUP BY vs_datetime ASC LIMIT 1) AS ews_concat,
 // --  (SELECT fcnote_patient_type FROM kphis.ipd_focus_note fcnote WHERE fcnote.an=ipt.an ORDER BY fcnote.fcnote_date DESC,fcnote.fcnote_time DESC LIMIT 1) AS max_fcnote_patient_type,
 // --  (SELECT MAX(CONCAT(fcnote_date,' ',fcnote_time)) FROM kphis.ipd_focus_note fcnote WHERE fcnote.an=ipt.an) AS max_fcnote_datetime,
-//     (SELECT CONCAT_WS('|',fcnote_patient_type,fcnote_date,fcnote_time,draft) FROM kphis.ipd_focus_note WHERE an=ipt.an ORDER BY fcnote_date DESC,fcnote_time DESC LIMIT 1) AS max_fcnote_concat,
+//     (SELECT CONCAT(IFNULL(fcnote_patient_type,''),'|',IFNULL(fcnote_date,''),'|',IFNULL(fcnote_time,''),'|',IFNULL(draft,'')) FROM kphis.ipd_focus_note WHERE an=ipt.an ORDER BY fcnote_date DESC,fcnote_time DESC LIMIT 1) AS max_fcnote_concat,
 //     (SELECT EXISTS(SELECT * FROM kphis.ipd_focus_note WHERE an=ipt.an AND draft='Y')) AS fcnote_draft_exists,
 //     (SELECT MAX(CONCAT(order_date,' ',order_time)) FROM kphis.ipd_order WHERE ipd_order.an=ipt.an AND ipd_order.order_confirm='Y') AS max_order_datetime,
 //     IF(wp.ward IS NOT NULL,1,0) AS wp_status,
@@ -141,7 +141,7 @@ fn select(hosxp: &str, kphis: &str, kphis_extra: &str) -> String {
                     LEFT JOIN ",hosxp,".doctor doctor_reply2 ON doctor_reply2.`code`=idc_reply.consult_doctorcode_reply_person2 \
                 WHERE idc.an=ipt.an) AS consult_reply_name,\
             (SELECT ",CONCAT_SQL," FROM ",kphis,".ipd_vs_vital_sign WHERE an=ipt.an ORDER BY vs_datetime DESC LIMIT 1) AS ews_concat,\
-            (SELECT CONCAT_WS('|',fcnote_patient_type,fcnote_date,fcnote_time,draft) FROM ",kphis,".ipd_focus_note WHERE an=ipt.an ORDER BY fcnote_date DESC,fcnote_time DESC LIMIT 1) AS max_fcnote_concat,\
+            (SELECT CONCAT(IFNULL(fcnote_patient_type,''),'|',IFNULL(fcnote_date,''),'|',IFNULL(fcnote_time,''),'|',IFNULL(draft,'')) FROM ",kphis,".ipd_focus_note WHERE an=ipt.an ORDER BY fcnote_date DESC,fcnote_time DESC LIMIT 1) AS max_fcnote_concat,\
             (SELECT EXISTS(SELECT * FROM ",kphis,".ipd_focus_note WHERE an=ipt.an AND draft='Y')) AS fcnote_draft_exists,\
             (SELECT MAX(ADDTIME(CONVERT(order_date,DATETIME),order_time)) FROM ",kphis,".ipd_order WHERE ipd_order.an=ipt.an AND ipd_order.order_confirm='Y') AS max_order_datetime,\
             IF(wp.ward IS NOT NULL,1,0) AS wp_status,\
