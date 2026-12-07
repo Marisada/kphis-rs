@@ -5,6 +5,7 @@ use futures_signals::{
     signal_vec::{MutableVec, SignalVecExt},
 };
 use std::{ops::Deref, rc::Rc};
+use time::PrimitiveDateTime;
 use wasm_bindgen::JsCast;
 use web_sys::{HtmlAudioElement, HtmlButtonElement, HtmlInputElement, HtmlSelectElement};
 
@@ -20,7 +21,7 @@ use kphis_ui_app::App;
 use kphis_ui_component::modal::ipd_passcode::IpdPasscodeForm;
 use kphis_ui_core::{class, doms, mixins};
 use kphis_util::{
-    datetime::{datetime_8601, datetime_th_opt_relative, datetime_th_relative},
+    datetime::{date_8601, datetime_8601, datetime_from_opt, datetime_th_opt_relative, datetime_th_relative, time_8601},
     util::{opt_zero_none, str_some},
 };
 
@@ -415,9 +416,9 @@ impl IpdSearchPatientNursePage {
                                             .and_then(|s| datetime_8601(s))
                                             .cmp(&a.ews_concat.as_ref().and_then(|concat| concat.split('|').next()).and_then(|s| datetime_8601(s)))
                                     }),
-                                    SortBy::MaxFcNoteType => items.sort_by(|a, b| b.max_fcnote_patient_type.cmp(&a.max_fcnote_patient_type)),
+                                    SortBy::MaxFcNoteType => items.sort_by(|a, b| b.max_fcnote_concat.as_ref().and_then(|s| s.split("|").nth(0)).cmp(&a.max_fcnote_concat.as_ref().and_then(|s| s.split("|").nth(0)))),
                                     SortBy::MaxOrderDateTime => items.sort_by(|a, b| b.max_order_datetime.cmp(&a.max_order_datetime)),
-                                    SortBy::MaxFcNoteDateTime => items.sort_by(|a, b| b.max_fcnote_datetime.cmp(&a.max_fcnote_datetime)),
+                                    SortBy::MaxFcNoteDateTime => items.sort_by(|a, b| b.max_fcnote_concat.as_ref().and_then(|s| concat_to_datetime(s)).cmp(&a.max_fcnote_concat.as_ref().and_then(|s| concat_to_datetime(s)))),
                                 }
                             } else {
                                 match page.sorted_by.get_cloned() {
@@ -434,9 +435,9 @@ impl IpdSearchPatientNursePage {
                                             .and_then(|s| datetime_8601(s))
                                             .cmp(&b.ews_concat.as_ref().and_then(|concat| concat.split('|').next()).and_then(|s| datetime_8601(s)))
                                     }),
-                                    SortBy::MaxFcNoteType => items.sort_by(|a, b| a.max_fcnote_patient_type.cmp(&b.max_fcnote_patient_type)),
+                                    SortBy::MaxFcNoteType => items.sort_by(|a, b| a.max_fcnote_concat.as_ref().and_then(|s| s.split("|").nth(0)).cmp(&b.max_fcnote_concat.as_ref().and_then(|s| s.split("|").nth(0)))),
                                     SortBy::MaxOrderDateTime => items.sort_by(|a, b| a.max_order_datetime.cmp(&b.max_order_datetime)),
-                                    SortBy::MaxFcNoteDateTime => items.sort_by(|a, b| a.max_fcnote_datetime.cmp(&b.max_fcnote_datetime)),
+                                    SortBy::MaxFcNoteDateTime => items.sort_by(|a, b| a.max_fcnote_concat.as_ref().and_then(|s| concat_to_datetime(s)).cmp(&b.max_fcnote_concat.as_ref().and_then(|s| concat_to_datetime(s)))),
                                 }
                             }
                             page.search_result.lock_mut().replace_cloned(items);
@@ -660,6 +661,9 @@ pub fn render_card(row: Rc<IpdSearchPatientNurseResponse>, app: Rc<App>) -> Dom 
     };
     let allow_main_route = main_route.has_permission(app.state());
 
+    let (patient_type_opt, fcnote_datetime_opt, draft_opt) = row.max_fcnote_concat.as_ref().map(|s| split_concat(s)).unwrap_or_default();
+    let (is_current_shift, is_next_shift) = fcnote_datetime_opt.map(|ndt| app.is_current_and_next_shift(ndt)).unwrap_or_default();
+
     html!("div", {
         .class("col")
         .child(html!("div", {
@@ -677,9 +681,9 @@ pub fn render_card(row: Rc<IpdSearchPatientNurseResponse>, app: Rc<App>) -> Dom 
                             .children([
                                 html!("span", {.class(class::SMALL_R2).text(&["HN: ", &row.hn.clone().unwrap_or_default()].concat())}),
                                 html!("span", {.class(class::SMALL_R2).text(&["AN: ", &row.an].concat())}),
-                                doms::color_box_span(&row.max_fcnote_patient_type.as_ref().and_then(|key| {
+                                doms::color_box_span(&patient_type_opt.as_ref().and_then(|key| {
                                     fcnote_patient_types_select_options.iter().find(|op| op.key.as_str() == key).map(|op| op.color.clone())
-                                }).unwrap_or_default(), &row.max_fcnote_patient_type.clone().unwrap_or_default())
+                                }).unwrap_or_default(), &patient_type_opt.clone().unwrap_or_default())
                             ])
                         }),
                     ])
@@ -784,18 +788,27 @@ pub fn render_card(row: Rc<IpdSearchPatientNurseResponse>, app: Rc<App>) -> Dom 
                                         }),
                                         html!("div", {
                                             .class(class::SMALL_TRUNC)
-                                            .children([
-                                                html!("span", {
-                                                    .text("VS ")
-                                                    .apply_if(vs_datetime_opt.is_none(), |dom| dom.class("text-danger"))
-                                                    .text(&vs_datetime_opt.map(|vs_dt| datetime_th_relative(&vs_dt)).unwrap_or(String::from("ไม่มี")))
-                                                }),
-                                                html!("span", {
-                                                    .text(" Note ")
-                                                    .apply_if(row.max_fcnote_datetime.is_none(), |dom| dom.class("text-danger"))
-                                                    .text(&row.max_fcnote_datetime.as_ref().map(|dt| datetime_th_relative(dt)).unwrap_or(String::from("ไม่มี")))
-                                                }),
-                                            ])
+                                            .text("VS ")
+                                            .apply_if(vs_datetime_opt.is_none(), |dom| dom.class("text-danger"))
+                                            .text(&vs_datetime_opt.map(|vs_dt| datetime_th_relative(&vs_dt)).unwrap_or(String::from("ไม่มี")))
+                                        }),
+                                        html!("div", {
+                                            .class(class::SMALL_TRUNC)
+                                            .text(" Note ")
+                                            .apply(|dom| {
+                                                if draft_opt.unwrap_or_default() {
+                                                    dom.child(html!("i", {.class(class::FA_HOURGLASS_GOLD).class("me-1").attr("title","กำลังร่างเอกสาร")}))
+                                                } else if is_current_shift {
+                                                    dom.child(html!("i", {.class(class::FA_CIRCLE_GREEN).class("me-1").attr("title","บันทึกในเวรแล้ว")}))
+                                                } else if is_next_shift {
+                                                    dom.child(html!("i", {.class(class::FA_CIRCLE_BLUE).class("me-1").attr("title","บันทึกในเวรถัดไปแล้ว")}))
+                                                } else {
+                                                    dom.child(html!("i", {.class(class::FA_CIRCLE_RED).class("me-1").attr("title","ยังไม่บันทึกในเวร")}))
+                                                }
+                                            })
+                                            .apply_if(fcnote_datetime_opt.is_none(), |dom| dom.class("text-danger"))
+                                            .text(&fcnote_datetime_opt.as_ref().map(|dt| datetime_th_relative(dt)).unwrap_or(String::from("ไม่มี")))
+                                            .apply_if(!draft_opt.unwrap_or_default() && row.fcnote_draft_exists, |dom| dom.child(html!("i", {.class(class::FA_ALERT_GOLD).class("ms-1").attr("title","มีร่างเอกสารเก่า")})))
                                         }),
                                         html!("div", {
                                             .apply(|dom| {
@@ -889,6 +902,9 @@ pub fn render_table(i: usize, row: Rc<IpdSearchPatientNurseResponse>, app: Rc<Ap
 
     let (vs_datetime_opt, ews_dom, qsofa_dom, sirs_dom) = doms::badge_scores_and_vs_datetime(&Scores::from_concat(&row.ews_concat, row.birthday, app.state()));
 
+    let (patient_type_opt, fcnote_datetime_opt, draft_opt) = row.max_fcnote_concat.as_ref().map(|s| split_concat(s)).unwrap_or_default();
+    let (is_current_shift, is_next_shift) = fcnote_datetime_opt.map(|ndt| app.is_current_and_next_shift(ndt)).unwrap_or_default();
+
     html!("tr", {
         .apply(|dom| {
             if row.stat_order_nurse_not_accept_exists {
@@ -978,9 +994,9 @@ pub fn render_table(i: usize, row: Rc<IpdSearchPatientNurseResponse>, app: Rc<Ap
             html!("td", {
                 .class("text-center")
                 .child(html!("div", {
-                    .child(doms::color_box_span(&row.max_fcnote_patient_type.as_ref().and_then(|key| {
+                    .child(doms::color_box_span(&patient_type_opt.as_ref().and_then(|key| {
                         fcnote_patient_types_select_options.iter().find(|op| op.key.as_str() == key).map(|op| op.color.clone())
-                    }).unwrap_or_default(), &row.max_fcnote_patient_type.clone().unwrap_or_default()))
+                    }).unwrap_or_default(), &patient_type_opt.clone().unwrap_or_default()))
                 }))
             }),
             html!("td", {
@@ -1015,7 +1031,19 @@ pub fn render_table(i: usize, row: Rc<IpdSearchPatientNurseResponse>, app: Rc<Ap
                 .class("text-center")
                 .child(html!("div", {
                     .class("text-truncate")
-                    .text(&datetime_th_opt_relative(&row.max_fcnote_datetime))
+                    .apply(|dom| {
+                        if draft_opt.unwrap_or_default() {
+                            dom.child(html!("i", {.class(class::FA_HOURGLASS_GOLD).class("me-1").attr("title","กำลังร่างเอกสาร")}))
+                        } else if is_current_shift {
+                            dom.child(html!("i", {.class(class::FA_CIRCLE_GREEN).class("me-1").attr("title","บันทึกในเวรแล้ว")}))
+                        } else if is_next_shift {
+                            dom.child(html!("i", {.class(class::FA_CIRCLE_BLUE).class("me-1").attr("title","บันทึกในเวรถัดไปแล้ว")}))
+                        } else {
+                            dom.child(html!("i", {.class(class::FA_CIRCLE_RED).class("me-1").attr("title","ยังไม่บันทึกในเวร")}))
+                        }
+                    })
+                    .text(&datetime_th_opt_relative(&fcnote_datetime_opt))
+                    .apply_if(!draft_opt.unwrap_or_default() && row.fcnote_draft_exists, |dom| dom.child(html!("i", {.class(class::FA_ALERT_GOLD).class("ms-1").attr("title","มีร่างเอกสารเก่า")})))
                 }))
             }),
             html!("td", {
@@ -1128,4 +1156,54 @@ pub fn render_table(i: usize, row: Rc<IpdSearchPatientNurseResponse>, app: Rc<Ap
             }),
         ])
     })
+}
+
+/// return (patient_type, fcnote_datetime, is_draft)
+fn split_concat(concat: &str) -> (Option<String>, Option<PrimitiveDateTime>, Option<bool>) {
+    let mut split = concat.split("|");
+    let patient_type_opt = split.next().and_then(|s| str_some(s));
+    let fcnote_datetime_opt = datetime_from_opt(split.next().and_then(|ds| date_8601(ds)), split.next().and_then(|ts| time_8601(ts)));
+    let is_draft_opt = split.next().map(|s| s == "Y");
+
+    (patient_type_opt, fcnote_datetime_opt, is_draft_opt)
+}
+
+/// concat like `2a|2026-12-04|10:26:30.0|Y`
+fn concat_to_datetime(concat: &str) -> Option<PrimitiveDateTime> {
+    let mut split = concat.split("|").skip(1);
+    datetime_from_opt(split.next().and_then(|ds| date_8601(ds)), split.next().and_then(|ts| time_8601(ts)))
+}
+
+#[cfg(test)]
+#[rustfmt::skip]
+pub mod tests {
+
+    use super::*;
+    use time::macros::datetime;
+
+    #[test]
+    fn test_split_concat() {
+        assert_eq!(split_concat("2a|2026-12-04|10:26:30.0|Y"), (Some(String::from("2a")), Some(datetime!(2026-12-04 10:26:30)), Some(true)));
+        assert_eq!(split_concat("2a|2026-12-04|10:26:30.0|N"), (Some(String::from("2a")), Some(datetime!(2026-12-04 10:26:30)), Some(false)));
+        assert_eq!(split_concat("2a|2026-12-04|10:26:30.0|"), (Some(String::from("2a")), Some(datetime!(2026-12-04 10:26:30)), Some(false)));
+        assert_eq!(split_concat("2a|2026-12-04|10:26:30.0"), (Some(String::from("2a")), Some(datetime!(2026-12-04 10:26:30)), None));
+        assert_eq!(split_concat("2a||10:26:30.0|Y"), (Some(String::from("2a")), None, Some(true)));
+        assert_eq!(split_concat("2a|2026-12-04||Y"), (Some(String::from("2a")), None, Some(true)));
+        assert_eq!(split_concat("2a|2026-12-04|2026-12-04"), (Some(String::from("2a")), None, None));
+        assert_eq!(split_concat("2a|10:26:30.0|10:26:30.0"), (Some(String::from("2a")), None, None));
+        assert_eq!(split_concat("|||"), (None, None, Some(false)));
+        assert_eq!(split_concat("2a"), (Some(String::from("2a")), None, None));
+    }
+
+    #[test]
+    fn test_concat_to_datetime() {
+        assert_eq!(concat_to_datetime("2a|2026-12-04|10:26:30.0|Y"), Some(datetime!(2026-12-04 10:26:30)));
+        assert_eq!(concat_to_datetime("2a|2026-12-04|10:26:30.0"), Some(datetime!(2026-12-04 10:26:30)));
+        assert_eq!(concat_to_datetime("2a||10:26:30.0|Y"), None);
+        assert_eq!(concat_to_datetime("2a|2026-12-04||Y"), None);
+        assert_eq!(concat_to_datetime("2a|2026-12-04|2026-12-04"), None);
+        assert_eq!(concat_to_datetime("2a|10:26:30.0|10:26:30.0"), None);
+        assert_eq!(concat_to_datetime("|||"), None);
+        assert_eq!(concat_to_datetime("2a"), None);
+    }
 }

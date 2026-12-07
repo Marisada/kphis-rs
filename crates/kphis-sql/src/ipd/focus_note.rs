@@ -81,6 +81,11 @@ pub fn select_focus_note(params: &FocusNoteParams, hosxp: &str, kphis: &str, kph
         None => String::new(),
     };
     let fcnote_id = if params.fcnote_id.is_some() {" AND f.fcnote_id=? "} else {""};
+    let draft = match params.draft {
+        Some(true) => " AND f.draft='Y' ", 
+        Some(false) => " AND (f.draft IS NULL OR f.draft='N') ",
+        None => "",
+    };
 
     [
         "SELECT f.*,fcl.smp_id,fcl.focus_id,fcl.focus_text,tf.focus_name,d.`name` AS user_name,d.licenseno,k.entryposition,k.doctorcode,\
@@ -99,7 +104,7 @@ pub fn select_focus_note(params: &FocusNoteParams, hosxp: &str, kphis: &str, kph
             LEFT JOIN ",kphis,".ipd_tmp_focus tf ON fcl.focus_id=tf.focus_id \
             LEFT JOIN ",hosxp,".opduser k ON k.loginname=f.create_user \
             LEFT JOIN ",hosxp,".doctor d ON d.`code`=k.doctorcode \
-        WHERE f.an=? ",date,&fclist_id,fcnote_id,
+        WHERE f.an=? ",date,&fclist_id,fcnote_id,draft,
         "ORDER BY f.fcnote_date ASC,f.fcnote_time ASC,f.fcnote_id ASC;"
     ].concat()
 }
@@ -154,24 +159,24 @@ pub fn select_focus_note_dlc_item_only(kphis: &str) -> String {
 // SELECT ward FROM hos.ipt WHERE an = :an
 
 // INSERT INTO kphis.ipd_focus_note (general_symptoms,fclist_id,assessment,intvt_text,evalution,dlc_text,other,an,hn,
-//     fcnote_date,fcnote_time,fcnote_patient_type,ward,
+//     fcnote_date,fcnote_time,fcnote_patient_type,draft,ward,
 //     create_user,create_datetime,update_user,update_datetime,version)
-// VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,NOW(),?,NOW(),1)
-/// general_symptoms, fclist_id, assessment, intvt_text, evalution, dlc_text, other, an, hn, fcnote_date, fcnote_time, fcnote_patient_type, ward, loginname, loginname
+// VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,NOW(),?,NOW(),1)
+/// general_symptoms, fclist_id, assessment, intvt_text, evalution, dlc_text, other, an, hn, fcnote_date, fcnote_time, fcnote_patient_type, draft, ward, loginname, loginname
 pub fn insert_focus_note(kphis: &str) -> String {
     [
         "INSERT INTO ",kphis,".ipd_focus_note (general_symptoms,fclist_id,assessment,intvt_text,evalution,dlc_text,other,an,hn,\
-            fcnote_date,fcnote_time,fcnote_patient_type,ward",TABLE_CREATE_COLUMNS,") \
-        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?",TABLE_CREATE_PREPARED,");"
+            fcnote_date,fcnote_time,fcnote_patient_type,draft,ward",TABLE_CREATE_COLUMNS,") \
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?",TABLE_CREATE_PREPARED,");"
     ].concat()
 }
 
-/// general_symptoms,fclist_id,assessment,intvt_text,evalution,dlc_text,other,an,hn,fcnote_date,fcnote_time,fcnote_patient_type,ward,create_user,create_datetime,update_user,update_datetime,version
+/// general_symptoms,fclist_id,assessment,intvt_text,evalution,dlc_text,other,an,hn,fcnote_date,fcnote_time,fcnote_patient_type,draft,ward,create_user,create_datetime,update_user,update_datetime,version
 pub fn insert_focus_note_only(kphis: &str) -> String {
     [
         "INSERT INTO ",kphis,".ipd_focus_note (general_symptoms,fclist_id,assessment,intvt_text,evalution,dlc_text,other,an,hn,\
-            fcnote_date,fcnote_time,fcnote_patient_type,ward",TABLE_CREATE_COLUMNS,") \
-        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?);"
+            fcnote_date,fcnote_time,fcnote_patient_type,draft,ward",TABLE_CREATE_COLUMNS,") \
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?);"
     ].concat()
 }
 
@@ -266,12 +271,12 @@ pub fn insert_dlc_items_only(
 // // // ipd-nurse-focus-note-update.php
 
 // UPDATE kphis.ipd_focus_note SET general_symptoms=?,fclist_id=?,assessment=?,intvt_text=?,evalution=?,dlc_text=?,other=?,an=?,hn=?,
-//     fcnote_date=?,fcnote_time=?,fcnote_patient_type=?,update_user=?,update_datetime=NOW(),version=? WHERE fcnote_id=?;
-/// general_symptoms, fclist_id, assessment, intvt_text, evalution, dlc_text, other, an, hn, fcnote_date, fcnote_time, fcnote_patient_type, loginname, fcnote_id, version
+//     fcnote_date=?,fcnote_time=?,fcnote_patient_type=?,draft=?,update_user=?,update_datetime=NOW(),version=? WHERE fcnote_id=?;
+/// general_symptoms, fclist_id, assessment, intvt_text, evalution, dlc_text, other, an, hn, fcnote_date, fcnote_time, fcnote_patient_type, draft, loginname, fcnote_id, version
 pub fn update_focus_note(kphis: &str) -> String {
     [
         "UPDATE ",kphis,".ipd_focus_note SET general_symptoms=?,fclist_id=?,assessment=?,intvt_text=?,evalution=?,dlc_text=?,other=?,an=?,hn=?,\
-        fcnote_date=?,fcnote_time=?,fcnote_patient_type=?",TABLE_UPDATE_SET," WHERE fcnote_id=? AND version=?;"
+        fcnote_date=?,fcnote_time=?,fcnote_patient_type=?,draft=?",TABLE_UPDATE_SET," WHERE fcnote_id=? AND version=?;"
     ].concat()
 }
 

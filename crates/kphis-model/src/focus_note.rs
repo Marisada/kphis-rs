@@ -26,6 +26,7 @@ pub struct FocusNoteParams {
     /// Some(0) is NULL, None is not defined
     pub fclist_id: Option<u32>,
     pub fcnote_id: Option<u32>,
+    pub draft: Option<bool>,
     pub version: Option<i32>,
 }
 
@@ -36,6 +37,7 @@ impl QueryString for FocusNoteParams {
             end_date: find_qs(params, "end_date").and_then(|s| date_8601(&s)),
             fclist_id: find_qs(params, "fclist_id").and_then(|s| s.parse::<u32>().ok()),
             fcnote_id: find_qs(params, "fcnote_id").and_then(|s| s.parse::<u32>().ok()),
+            draft: find_qs(params, "draft").and_then(|s| s.parse::<bool>().ok()),
             version: find_qs(params, "version").and_then(|s| s.parse::<i32>().ok()),
         })
     }
@@ -54,6 +56,9 @@ impl QueryString for FocusNoteParams {
         }
         if let Some(fcnote_id) = &self.fcnote_id {
             queries.push(["fcnote_id=", &fcnote_id.to_string()].concat());
+        }
+        if let Some(draft) = &self.draft {
+            queries.push(["draft=", &draft.to_string()].concat());
         }
         if let Some(version) = &self.version {
             queries.push(["version=", &version.to_string()].concat());
@@ -96,6 +101,8 @@ pub struct FocusNote {
     pub fcnote_time: Option<Time>,
     #[Demo(value = r#"Some(String::from("1"))"#)]
     pub fcnote_patient_type: Option<String>,
+    #[Demo(value = r#"Some(String::from("Y"))"#)]
+    pub draft: Option<String>,
     #[Demo(value = "1")]
     pub version: i32,
 
@@ -227,6 +234,8 @@ pub struct FocusNoteSave {
     pub fcnote_time: Option<Time>,
     #[Demo(value = r#"Some(String::from("1"))"#)]
     pub fcnote_patient_type: Option<String>,
+    #[Demo(value = r#"Some(String::from("Y"))"#)]
+    pub draft: Option<String>,
     #[Demo(value = "1")]
     pub version: i32,
 }
@@ -275,6 +284,8 @@ pub struct FocusNoteOnly {
     pub fcnote_time: Option<Time>,
     #[Demo(value = r#"Some(String::from("1"))"#)]
     pub fcnote_patient_type: Option<String>,
+    #[Demo(value = r#"Some(String::from("Y"))"#)]
+    pub draft: Option<String>,
     #[Demo(value = r#"String::from("user")"#)]
     pub create_user: String,
     #[Demo(value = "datetime!(2023-12-31 23:59:59)")]
@@ -308,6 +319,7 @@ impl PartialEq for FocusNoteOnly {
         self.fcnote_date == other.fcnote_date &&
         self.fcnote_time == other.fcnote_time &&
         self.fcnote_patient_type == other.fcnote_patient_type &&
+        self.draft == other.draft &&
         self.create_user == other.create_user &&
         self.create_datetime == other.create_datetime &&
         self.update_user == other.update_user &&

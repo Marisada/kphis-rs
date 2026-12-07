@@ -4,7 +4,7 @@
 use dominator::{Dom, clone, html};
 use futures_signals::{
     map_ref,
-    signal::{Mutable, Signal, SignalExt},
+    signal::{Broadcaster, Mutable, Signal, SignalExt},
     signal_vec::MutableVec,
 };
 use std::rc::Rc;
@@ -84,6 +84,20 @@ impl FocusNoteCpn {
 
     pub fn render(page: Rc<Self>, app: Rc<App>) -> Dom {
         let allow_form = app.endpoint_is_allow(&Method::GET, &EndPoint::IpdTmpDlc, false) && app.endpoint_is_allow(&Method::GET, &EndPoint::IpdTmpIntvt, false);
+        let has_form = map_ref! {
+            let (is_ipd, is_pre_admit) = page.is_ipd_and_is_pre_admit(),
+            let is_no_fcnote = page.focus_note.signal_ref(|opt| opt.is_none()) =>
+            (*is_ipd, *is_pre_admit, *is_no_fcnote)
+        }
+        .map(clone!(app => move |(is_ipd, is_pre_admit, is_no_fcnote)| {
+            allow_form && match (is_ipd, is_no_fcnote) {
+                (true, true) => app.has_permission(Permission::IpdNurseNoteAdd) || (is_pre_admit && app.has_permission(Permission::OpdErNurseNoteAdd)),
+                (true, false) => app.has_permission(Permission::IpdNurseNoteEdit) || (is_pre_admit && app.has_permission(Permission::OpdErNurseNoteEdit)),
+                (false, true) => app.has_permission(Permission::OpdErNurseNoteAdd),
+                (false, false) => app.has_permission(Permission::OpdErNurseNoteEdit),
+            }
+        }));
+        let has_form_broadcast = Broadcaster::new(has_form);
 
         html!("div", {
             .future(map_ref!{
@@ -107,8 +121,12 @@ impl FocusNoteCpn {
             .child(html!("div", {
                 .class("row")
                 .child(html!("div", {
-                    .style_signal("width", app.aside_prev_percent.signal().map(move |percent| {
-                        if allow_form {
+                    .style_signal("width", map_ref! {
+                        let has_form = has_form_broadcast.signal(),
+                        let percent = app.aside_prev_percent.signal() =>
+                        (*has_form, *percent)
+                    }.map(move |(has_form, percent)| {
+                        if has_form {
                             if percent == 100.0 {
                                 "60%"
                             } else {
@@ -126,38 +144,27 @@ impl FocusNoteCpn {
                         page.reload_list.clone(),
                     ), app.clone(), Some(page.focus_note.clone())))
                 }))
-                .apply_if(allow_form, |dom| dom
-                    .child_signal(map_ref!{
-                        let (is_ipd, is_pre_admit) = page.is_ipd_and_is_pre_admit(),
-                        let is_no_fcnote = page.focus_note.signal_ref(|opt| opt.is_none()) =>
-                        (*is_ipd, *is_pre_admit, *is_no_fcnote)
-                    }.map(clone!(app, page => move |(is_ipd, is_pre_admit, is_no_fcnote)| {
-                        (match (is_ipd, is_no_fcnote) {
-                            (true, true) => app.has_permission(Permission::IpdNurseNoteAdd) || (is_pre_admit && app.has_permission(Permission::OpdErNurseNoteAdd)),
-                            (true, false) => app.has_permission(Permission::IpdNurseNoteEdit) || (is_pre_admit && app.has_permission(Permission::OpdErNurseNoteEdit)),
-                            (false, true) => app.has_permission(Permission::OpdErNurseNoteAdd),
-                            (false, false) => app.has_permission(Permission::OpdErNurseNoteEdit),
-                        }).then(|| {
-                            html!("div", {
-                                .style_signal("width", app.aside_prev_percent.signal().map(|percent| {
-                                    if percent == 100.0 {
-                                        "40%"
-                                    } else {
-                                        "450px"
-                                    }
-                                }))
-                                .child(NurseNoteFormCpn::render(NurseNoteFormCpn::new(
-                                    page.focus_list.clone(),
-                                    page.dlcs.clone(),
-                                    page.load_dlcs.clone(),
-                                    page.patient.clone(),
-                                    page.focus_note.clone(),
-                                    page.reload_list.clone(),
-                                ), app.clone()))
-                            })
+                .child_signal(has_form_broadcast.signal().map(clone!(page, app => move |has_form| {
+                    has_form.then(|| {
+                        html!("div", {
+                            .style_signal("width", app.aside_prev_percent.signal().map(|percent| {
+                                if percent == 100.0 {
+                                    "40%"
+                                } else {
+                                    "450px"
+                                }
+                            }))
+                            .child(NurseNoteFormCpn::render(NurseNoteFormCpn::new(
+                                page.focus_list.clone(),
+                                page.dlcs.clone(),
+                                page.load_dlcs.clone(),
+                                page.patient.clone(),
+                                page.focus_note.clone(),
+                                page.reload_list.clone(),
+                            ), app.clone()))
                         })
-                    })))
-                )
+                    })
+                })))
             }))
         })
     }

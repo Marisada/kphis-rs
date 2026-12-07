@@ -9,7 +9,7 @@ use http::Method;
 use js_sys::{Array, Promise, Uint8Array};
 use serde_derive::{Deserialize, Serialize};
 use std::{cmp::Ordering, collections::HashMap, future::Future, rc::Rc, sync::Arc, thread::LocalKey};
-use time::{Date, Duration, Time, ext::NumericalDuration, macros::time};
+use time::{Date, Duration, PrimitiveDateTime, Time, ext::NumericalDuration, macros::time};
 use utoipa::ToSchema;
 use wasm_bindgen::{JsCast, JsValue, closure::Closure};
 use wasm_bindgen_futures::JsFuture;
@@ -841,6 +841,22 @@ impl AppState {
                 }
             })
         })
+    }
+
+    pub fn is_current_and_next_shift(&self, datetime: PrimitiveDateTime) -> (bool, bool) {
+        let now = js_now();
+        let current_shift_opt = self.cal_shift(now.date(), now.time());
+        let next_shift_opt = current_shift_opt.as_ref().map(|(d, ns)| match ns {
+            NurseShift::Night => (*d, NurseShift::Day),
+            NurseShift::Day => (*d, NurseShift::Evening),
+            NurseShift::Evening => (d.saturating_add(Duration::days(1)), NurseShift::Night),
+        });
+        let this_shift_opt = self.cal_shift(datetime.date(), datetime.time());
+        if let (Some((current_date, current_shift)), Some((next_date, next_shift)), Some((this_date, this_shift))) = (current_shift_opt, next_shift_opt, this_shift_opt) {
+            (current_date == this_date && current_shift == this_shift, next_date == this_date && next_shift == this_shift)
+        } else {
+            (false, false)
+        }
     }
 
     pub fn set_title(&self, title: &str) {

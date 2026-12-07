@@ -73,6 +73,7 @@ pub struct NurseNoteFormCpn {
     fcnote_date: Mutable<String>,
     fcnote_time: Mutable<String>,
     fcnote_patient_type: Mutable<String>,
+    draft: Mutable<String>,
     doctorcode: Mutable<String>,
 
     // forms state
@@ -131,6 +132,7 @@ impl NurseNoteFormCpn {
         page.fcnote_date.set_neq(now.date().to_string());
         // page.fcnote_time.set_neq(now.time().js_string());
         page.fcnote_patient_type.set_neq(String::new());
+        page.draft.set_neq(String::new());
         page.doctorcode.set_neq(String::new());
         page.version.set_neq(0);
 
@@ -162,6 +164,7 @@ impl NurseNoteFormCpn {
         page.fcnote_date.set_neq(row.fcnote_date.map(|d| d.to_string()).unwrap_or_default());
         page.fcnote_time.set_neq(row.fcnote_time.map(|t| t.js_string()).unwrap_or_default());
         page.fcnote_patient_type.set_neq(row.fcnote_patient_type.clone().unwrap_or_default());
+        page.draft.set_neq(row.draft.clone().unwrap_or_default());
         page.doctorcode.set_neq(row.doctorcode.clone().unwrap_or_default());
         page.version.set_neq(row.version);
 
@@ -260,6 +263,7 @@ impl NurseNoteFormCpn {
             fcnote_date: date_8601(&page.fcnote_date.lock_ref()),
             fcnote_time: time_8601(&page.fcnote_time.lock_ref()),
             fcnote_patient_type: str_some(&page.fcnote_patient_type.lock_ref()),
+            draft: str_some(&page.draft.lock_ref()),
             version: zero_none(page.version.get()).unwrap_or(0),
         })
     }
@@ -1038,6 +1042,29 @@ impl NurseNoteFormCpn {
                                                 .attr("id", "other")
                                                 .attr("rows", "3")
                                                 .apply(mixins::textarea_value_auto_expand(page.other.clone(), page.changed.clone()))
+                                            }))
+                                        }),
+                                    ])
+                                }),
+                                html!("div", {
+                                    .class(class::ROW)
+                                    .children([
+                                        html!("label", {
+                                            .class(class::COL_SM3_R_P0)
+                                            .attr("for", "draft")
+                                            .text("ร่างเอกสาร")
+                                        }),
+                                        html!("div", {
+                                            .class("col-sm-9")
+                                            .child(html!("div", {
+                                                .class(class::FORM_CHK_SW)
+                                                .child(html!("input" => HtmlInputElement, {
+                                                    .attr("type", "checkbox")
+                                                    .class("form-check-input")
+                                                    .attr("role","switch")
+                                                    .attr("id", "draft")
+                                                    .apply(mixins::checkbox_toggle(page.draft.clone(), page.changed.clone(), "Y", ""))
+                                                }))
                                             }))
                                         }),
                                     ])

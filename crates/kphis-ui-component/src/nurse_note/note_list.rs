@@ -48,6 +48,8 @@ pub struct NoteListCpn {
     fclist_id: Mutable<String>,
     // "1" = not solved, "2" = solved, "" = all
     status: Mutable<String>,
+    // "Y", "N"
+    draft: Mutable<String>,
 
     notes: MutableVec<Rc<(VisitTypeId, Rc<FocusNote>)>>,
 }
@@ -149,6 +151,11 @@ impl NoteListCpn {
                             start_date: date_8601(&page.start_date.lock_ref()),
                             end_date: date_8601(&page.end_date.lock_ref()),
                             fclist_id: page.fclist_id.lock_ref().parse::<u32>().ok(),
+                            draft: match page.draft.lock_ref().as_str() {
+                                "Y" => Some(true),
+                                "N" => Some(false),
+                                _ => None,
+                            },
                             ..Default::default()
                         };
                         let result_opt = match &visit_type {
@@ -303,7 +310,7 @@ impl NoteListCpn {
                                 ])
                             }),
                             html!("div", {
-                                .class("py-1")
+                                .class(class::PY_L)
                                 .child(html!("div", {
                                     .class(class::INPUT_GROUP)
                                     .children([
@@ -355,7 +362,26 @@ impl NoteListCpn {
                                         }),
                                     ])
                                 }))
-                            })
+                            }),
+                            html!("div", {
+                                .class("py-1")
+                                .child(html!("div", {
+                                    .class(class::INPUT_GROUP)
+                                    .children([
+                                        doms::label_group_for("search_draft","ร่างเอกสาร"),
+                                        html!("select" => HtmlSelectElement, {
+                                            .class("form-select")
+                                            .attr("id", "search_draft")
+                                            .children([
+                                                html!("option", {.attr("value","").text("ทั้งหมด")}),
+                                                html!("option", {.attr("value","Y").text("ใช่")}),
+                                                html!("option", {.attr("value","N").text("ไม่ใช่")}),
+                                            ])
+                                            .apply(mixins::string_value_select(page.draft.clone(), page.changed.clone()))
+                                        }),
+                                    ])
+                                }))
+                            }),
                         ])
                         .child_signal(page.patient.signal_cloned().map(clone!(app, page => move |opt| {
                             opt.map(|patient| {

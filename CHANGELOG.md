@@ -1,7 +1,10 @@
-## 0.5.3 (2026-12-01)
+## 0.5.3 (2026-12-07)
 > - Fix `OnChange` + `OnKeyDown` event in the same input box to call the API twice
 > - Add `Observe` to vital-sign UI component
 > - Add `ipd-vital-sign-observe` and `opd-er-vital-sign-observe` report
+> - *(Schema)* Add `draft` column to `ipt_focus_note` and `opd_er_focus_note` tables
+> - Add `draft` option to `Focus Note` and show complete-in-this-shift status in `ipd-search-patient-nurse` page
+> - `Focus Note` report show only *NOT* draft items
 
 ## 0.5.2 (2026-11-23)
 > - Fix template-nurse-note non-increment index sql insertion

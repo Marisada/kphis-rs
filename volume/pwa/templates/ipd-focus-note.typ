@@ -20,7 +20,7 @@
   list(..c.split("- ").filter(r => r != "").map(r => r.trim("\n")).map(r => if b {square_bracket_to_span(r)} else [#r]))
 }
 // PREPARED VARIABLES
-#let rows = note.map(n => {
+#let rows = note.filter(n => n.draft != "Y").map(n => {
   let aie = [#if n.general_symptoms != none [#square_bracket_to_span(n.general_symptoms)#linebreak()#v(-5pt)]
     *Assessment*\
     #explode_imgs(5,true,n.a_imgs)#square_bracket_to_span(n.assessment)#v(-5pt)

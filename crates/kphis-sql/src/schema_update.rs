@@ -325,10 +325,14 @@ pub fn update_kphis(kphis: &str) -> Vec<String> {
             ADD COLUMN IF NOT EXISTS `pre_order_progress_note_time` TIME DEFAULT NULL AFTER `pre_order_progress_note_date`;"].concat(),
         // Add progress_note_item_detail_2 to opd_er_order_progress_note_item
         ["ALTER TABLE `",kphis,"`.`opd_er_order_progress_note_item` ADD COLUMN IF NOT EXISTS `progress_note_item_detail_2` TEXT DEFAULT NULL AFTER `progress_note_item_detail`;"].concat(),
-        // Change size of fcnote_patient_type to 2 (IPD)
-        ["ALTER TABLE `",kphis,"`.`ipd_focus_note` MODIFY COLUMN `fcnote_patient_type` VARCHAR(2) DEFAULT NULL;"].concat(),
-        // Change size of fcnote_patient_type to 2 (OPD-ER)
-        ["ALTER TABLE `",kphis,"`.`opd_er_focus_note` MODIFY COLUMN `fcnote_patient_type` VARCHAR(2) DEFAULT NULL;"].concat(),
+        // Change size of fcnote_patient_type to 2, add draft (IPD)
+        ["ALTER TABLE `",kphis,"`.`ipd_focus_note` \
+            MODIFY COLUMN `fcnote_patient_type` VARCHAR(2) DEFAULT NULL,\
+            ADD COLUMN IF NOT EXISTS `draft` VARCHAR(1) DEFAULT NULL AFTER `fcnote_patient_type`;"].concat(),
+        // Change size of fcnote_patient_type to 2, add draft (OPD-ER)
+        ["ALTER TABLE `",kphis,"`.`opd_er_focus_note` \
+            MODIFY COLUMN `fcnote_patient_type` VARCHAR(2) DEFAULT NULL,\
+            ADD COLUMN IF NOT EXISTS `draft` VARCHAR(1) DEFAULT NULL AFTER `fcnote_patient_type`;"].concat(),
         // Add coder to ipd_summary_2
         ["ALTER TABLE `",kphis,"`.`ipd_summary_2` \
             MODIFY COLUMN `hospital_refer` varchar(9) CHARACTER SET tis620 COLLATE 'tis620_thai_ci' NULL DEFAULT NULL AFTER `discharge_type`,\

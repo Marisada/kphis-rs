@@ -199,6 +199,12 @@ pub fn render(i: usize, note_tuple: Rc<(VisitTypeId, Rc<FocusNote>)>, parent_foc
                 }))
             }),
             html!("td", {
+                .apply_if(note.draft == Some(String::from("Y")), |dom| dom
+                    .child(html!("div", {
+                        .class(class::BADGE_RED)
+                        .text("ร่างเอกสาร")
+                    }))
+                )
                 .child(html!("div", {
                     .style("font-size","14px")
                     .children([
@@ -220,16 +226,20 @@ pub fn render(i: usize, note_tuple: Rc<(VisitTypeId, Rc<FocusNote>)>, parent_foc
                                     html!("div", {
                                         .class(class::TXT_CB)
                                         .apply_if(app.doctor_code().map(|code| code == note.doctorcode.clone().unwrap_or_default()).unwrap_or_default(), |d|{
-                                            d.child(html!("button", {
-                                                .attr("type", "button")
-                                                .class(class::BTN_SM_GOLD)
-                                                .class("m-1")
-                                                .child(html!("i", {.class(class::FA_EDIT)}))
-                                                .text(" แก้ไข")
-                                                .event(clone!(parent_fcnote, note => move |_: events::Click| {
-                                                    parent_fcnote.set(Some(note.clone()));
-                                                }))
-                                            }))
+                                            d.child_signal(parent_fcnote.signal_cloned().map(clone!(parent_fcnote, note => move |opt| {
+                                                opt.as_ref().map(|parent| parent.fcnote_id != note.fcnote_id).unwrap_or(true).then(|| {
+                                                    html!("button", {
+                                                        .attr("type", "button")
+                                                        .class(class::BTN_SM_GOLD)
+                                                        .class("m-1")
+                                                        .child(html!("i", {.class(class::FA_EDIT)}))
+                                                        .text(" แก้ไข")
+                                                        .event(clone!(parent_fcnote, note => move |_: events::Click| {
+                                                            parent_fcnote.set(Some(note.clone()));
+                                                        }))
+                                                    })
+                                                })
+                                            })))
                                         })
                                         .child(html!("button", {
                                             .attr("type", "button")
