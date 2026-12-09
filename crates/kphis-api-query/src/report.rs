@@ -735,7 +735,82 @@ mod tests {
     #[ignore]
     async fn sqlx_select_raw_query_to_json_string() {
         let tester = MySqlTester::new_all().await;
-        let app_assets = crate::assets::load_app_asset_from_file("../../volume/app_assets.bin").await.map(|(assets, _)| Arc::new(Mutex::new(assets))).unwrap();
+        // Data for AppAsset
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/create/kphis/opd_er_bed.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/create/kphis/opd_er_bed_type.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/create/kphis/opd_er_patient_status.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/create/kphis/opd_er_dch_type.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/create/hosxp/ward.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/create/hosxp/doctor.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/create/hosxp/spclty.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/create/kphis/kphis_spclty.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/create/hosxp/nhso_inscl_code.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/create/kphis/ipd_emergency.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/create/hosxp/er_emergency_level.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/create/kphis/ipd_dr_consult_type.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/create/kphis/ipd_vs_conscious.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/create/kphis/ipd_vs_urine_amount.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/create/kphis/ipd_vs_urine_duration.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/create/kphis/ipd_vs_line.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/create/kphis/ipd_vs_cha.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/create/kphis/ipd_vs_va.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/create/kphis/ipd_vs_mass.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/create/kphis/ipd_vs_lt_arm.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/create/kphis/ipd_vs_o2.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/create/kphis/ipd_vs_tube.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/create/kphis/ipd_vs_lr_sta.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/create/kphis/ipd_vs_lr_mem.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/create/kphis/ipd_vs_lr_moulding.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/create/kphis/ipd_vs_dipstick.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/create/kphis/ipd_vs_breathing.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/create/kphis/ipd_vs_avpu.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/create/kphis/ipd_vs_gut_feeling.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/create/kphis/ipd_vs_pops_other.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/create/kphis/ipd_vs_stage_of_change.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/create/hosxp/refer_type.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/create/hosxp/refer_cause.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/create/hosxp/refer_point_list.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/create/hosxp/moph_refer_expire_type.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/create/hosxp/drugusage.sql")).execute(&tester.db_pool).await.unwrap();
+
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/insert/kphis/opd_er_bed.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/insert/kphis/opd_er_bed_type.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/insert/kphis/opd_er_patient_status.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/insert/kphis/opd_er_dch_type.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/insert/hosxp/ward.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/insert/hosxp/doctor.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/insert/hosxp/spclty.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/insert/kphis/kphis_spclty.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/insert/hosxp/nhso_inscl_code.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/insert/kphis/ipd_emergency.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/insert/hosxp/er_emergency_level.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/insert/kphis/ipd_dr_consult_type.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/insert/kphis/ipd_vs_conscious.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/insert/kphis/ipd_vs_urine_amount.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/insert/kphis/ipd_vs_urine_duration.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/insert/kphis/ipd_vs_line.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/insert/kphis/ipd_vs_cha.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/insert/kphis/ipd_vs_va.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/insert/kphis/ipd_vs_mass.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/insert/kphis/ipd_vs_lt_arm.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/insert/kphis/ipd_vs_o2.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/insert/kphis/ipd_vs_tube.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/insert/kphis/ipd_vs_lr_sta.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/insert/kphis/ipd_vs_lr_mem.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/insert/kphis/ipd_vs_lr_moulding.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/insert/kphis/ipd_vs_dipstick.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/insert/kphis/ipd_vs_breathing.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/insert/kphis/ipd_vs_avpu.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/insert/kphis/ipd_vs_gut_feeling.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/insert/kphis/ipd_vs_pops_other.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/insert/kphis/ipd_vs_stage_of_change.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/insert/hosxp/refer_type.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/insert/hosxp/refer_cause.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/insert/hosxp/refer_point_list.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/insert/hosxp/moph_refer_expire_type.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/insert/hosxp/drugusage.sql")).execute(&tester.db_pool).await.unwrap();
+
+        let app_assets = crate::assets::load_app_asset_from_db(&[], &tester.db_pool, &tester.hosxp, &tester.kphis).await.map(|assets| Arc::new(Mutex::new(assets))).unwrap();
 
         let not_select = select_raw_query_to_json_string("DELETE * FROM hos","id^ID^str","1", &app_assets,&tester.db_pool,&tester.hosxp,&tester.kphis,&tester.kphis_extra,&tester.kphis_log).await;
         assert!(not_select.is_err());
@@ -754,8 +829,9 @@ mod tests {
             ],\"hn\":\"0001234\"}",
         );
 
-        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/create/kphis/ipd_vs_o2.sql")).execute(&tester.db_pool).await.unwrap();
-        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/insert/kphis/ipd_vs_o2.sql")).execute(&tester.db_pool).await.unwrap();
+        // // Already loaded at AppAsset above
+        // sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/create/kphis/ipd_vs_o2.sql")).execute(&tester.db_pool).await.unwrap();
+        // sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/insert/kphis/ipd_vs_o2.sql")).execute(&tester.db_pool).await.unwrap();
         let kphis_system_list = select_raw_query_to_json_string(
             "SELECT * FROM __KPHIS__.ipd_vs_o2 WHERE o2_id=?;",
             "o2^O2^(o2)", "1",

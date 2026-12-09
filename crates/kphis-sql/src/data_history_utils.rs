@@ -186,6 +186,7 @@ impl SourceTable {
                     'fcnote_date',fcnote_date,\
                     'fcnote_time',fcnote_time,\
                     'fcnote_patient_type',fcnote_patient_type,\
+                    'draft',draft,\
                     'ward',ward,",CREATE_UPDATE_VERSION,
                 ")) FROM ",kphis,".ipd_focus_note WHERE ",where_clause,")"
             ].concat(),
@@ -339,7 +340,8 @@ impl SourceTable {
                     'opd_er_order_master_id',opd_er_order_master_id,\
                     'fcnote_date',fcnote_date,\
                     'fcnote_time',fcnote_time,\
-                    'fcnote_patient_type',fcnote_patient_type,",CREATE_UPDATE_VERSION,
+                    'fcnote_patient_type',fcnote_patient_type,\
+                    'draft',draft,",CREATE_UPDATE_VERSION,
                 ")) FROM ",kphis,".opd_er_focus_note WHERE ",where_clause,")"
             ].concat(),
             Self::OpdErFocusNoteIntvtItem => [
