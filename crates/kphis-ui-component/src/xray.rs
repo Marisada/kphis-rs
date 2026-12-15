@@ -90,9 +90,15 @@ impl XrayCpn {
                             if let Some(new) = all_rc.first() {
                                 page.xn.set_neq(new.xn);
                                 page.selected_xray_report.set(Some(new.to_owned()));
+                                page.xray_report_read.set_neq(new.xray_read_status.to_owned());
+                                page.xray_report_read_user.set_neq(new.xray_read_user.to_owned().unwrap_or_default());
+                                page.xray_report_read_datetime.set_neq(new.xray_read_datetime.map(|dt| datetime_th_relative(&dt)).unwrap_or_default());
                             } else {
                                 page.xn.set_neq(0);
                                 page.selected_xray_report.set(None);
+                                page.xray_report_read.set_neq(String::from("N"));
+                                page.xray_report_read_user.set_neq(String::new());
+                                page.xray_report_read_datetime.set_neq(String::new());
                             }
                         }
                         page.xray_reports.lock_mut().replace_cloned(all_rc);

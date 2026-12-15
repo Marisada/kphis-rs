@@ -5,6 +5,8 @@
 > - *(Schema)* Add `draft` column to `ipt_focus_note` and `opd_er_focus_note` tables
 > - Add `draft` option to `Focus Note` and show complete-in-this-shift status in `ipd-search-patient-nurse` page
 > - `Focus Note` report show only *NOT* draft items
+> - Fix x-ray read checkbox not sync with data
+> - Fix referout pdf button always disabled
 
 ## 0.5.2 (2026-11-23)
 > - Fix template-nurse-note non-increment index sql insertion
