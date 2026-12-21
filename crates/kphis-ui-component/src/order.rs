@@ -2407,7 +2407,7 @@ impl OrderCpn {
                         let mut children = Vec::new();
                         order.order_item_types.iter().for_each(|order_item_type| {
                             // show order item type name
-                            if ["pharmacist","other"].contains(&flags.view_by.as_str()) || (flags.is_doctor && is_oneday && matches!(order_item_type.order_item_type, OrderTypeName::HomeMedication | OrderTypeName::Discharge)) {
+                            if ["pharmacist","other"].contains(&flags.view_by.as_str()) || matches!(order_item_type.order_item_type, OrderTypeName::HomeMedication) {
                                 children.push(html!("div", {
                                     .class("fw-bold")
                                     .text(order_item_type.order_item_type.string())
@@ -2439,6 +2439,7 @@ impl OrderCpn {
                             .text(&[date_th(&order.order_date), time_hm(&order.order_time)].join(" "))
                         })
                     ])
+                    .apply_if(!flags.is_confirm, |dom| dom.child(html!("span", {.text(" (รอยืนยัน)")})))
                 }),
                 // Order As - signer
                 html!("div", {
