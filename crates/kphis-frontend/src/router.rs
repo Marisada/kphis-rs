@@ -112,6 +112,18 @@ async fn render_inner(route: Route, app: Rc<App>) -> Dom {
             html!("main", {
                 .apply_if(!is_fixed_height, |dom| dom.style("padding-bottom","88px"))
                 .children([
+                    html!("div", {
+                        .style("pointer-events", "none")
+                        .style("position", "fixed")
+                        .style("top", "0")
+                        .style("left", "0")
+                        .style("width", "100%")
+                        .style("height", "100%")
+                        .style("inset", "0px")
+                        .style("background-repeat", "repeat")
+                        .style("z-index", "1081")
+                        .style("background-image", app.watermark_image_url())
+                    }),
                     // GET `EndPoint::UserConfig`
                     // PATCH `EndPoint::User`
                     MenuCpn::render(MenuCpn::new(), app),

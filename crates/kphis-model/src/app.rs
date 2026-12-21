@@ -16,7 +16,7 @@ use wasm_bindgen_futures::JsFuture;
 use web_sys::{Blob, BlobPropertyBag, Document, Element, HtmlElement, Range, ScrollBehavior, ScrollToOptions, Selection, ServiceWorkerRegistration, Storage, Text, Url, Window, window};
 
 use kphis_util::{
-    datetime::{duration_hm, js_now, time_hm},
+    datetime::{datetime_th, duration_hm, js_now, time_hm},
     error::{AppError, Source},
     loader::AsyncLoader,
 };
@@ -973,9 +973,18 @@ impl AppState {
         log::error!("{}", message);
     }
 
-    // pub fn get_icd10(&self, icd10: &str) -> Option<Icd10Keywords> {
-    //     self.app_asset.lock_ref().as_ref().and_then(|asset| Icd10Keywords::search_icd10_exact(icd10, &asset.icd10_keywords))
-    // }
+    pub fn watermark_image_url(&self) -> String {
+        let raw_svg = [
+            "<svg width='480' height='480' xmlns='http://www.w3.org/2000/svg'><text fill='#888888' x='50%' y='50%' font-size='24' text-anchor='middle' font-family='Arial, Helvetica, sans-serif' transform='rotate(-32 240 240)' opacity='0.15'><tspan x='50%' dy='0'>",
+            &self.user_name().unwrap_or_default(),
+            "</tspan><tspan x='50%' dy='2rem'>",
+            &self.hospital_name().unwrap_or_default(),
+            "</tspan><tspan x='50%' dy='2rem'>",
+            &datetime_th(&js_now()),
+            "</tspan></text></svg>"].concat();
+
+        ["url(data:image/svg+xml,", &urlencoding::encode(&raw_svg), ")"].concat()
+    }
 }
 
 #[derive(Clone)]

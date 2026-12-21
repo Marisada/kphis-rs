@@ -977,10 +977,12 @@ git pull wsl some-branch
 ### z-index
 - local: 3
 - sticky: 8
-- global bootstrap modal-backdrop: 1050
-- local layer over bootstrap: 1077
+- bootstrap : 1000(dropdown), 1050(modal backdrop), 1055(modal), 1080(tooltip), 1090 (toast)
+- screen watermark: 1081
+- zoomist container: 1082
 - global prompt/confirm popup: 1088
 - global alert: 1099
+- viewer.js container: 2015
 
 ### Resources needed to update/edit manually
 - `bootstrap` sass [[bootstrap](https://github.com/twbs/bootstrap)]

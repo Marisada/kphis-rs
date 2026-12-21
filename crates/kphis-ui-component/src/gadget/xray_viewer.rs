@@ -135,6 +135,7 @@ impl XrayViewer {
                 html!("div", {
                     .attr("id", &["pacs-image-", cpn_id].concat())
                     .class("zoomist-container")
+                    .style("z-index", "1082")
                     // .style("height", "calc(100% - 50px)")
                     .future(page.selected_image.signal_cloned().map(|opt| opt.is_some()).dedupe().for_each(clone!(page => move |is_selected| {
                         if is_selected {
