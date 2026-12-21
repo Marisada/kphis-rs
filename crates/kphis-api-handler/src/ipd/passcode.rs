@@ -1,5 +1,5 @@
 use axum::Json;
-use rand::Rng;
+use rand::RngExt;
 
 use kphis_api_core::{
     open_api::{DocOne, DocVec},
