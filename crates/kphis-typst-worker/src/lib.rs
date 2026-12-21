@@ -17,8 +17,8 @@ use kphis_worker::{JsMessage, MessageSend};
 // try removing `kphis_worker::api! {` + `}` container to debug
 kphis_worker::api! {
 
-    pub async fn svg(template: String, data: String, user: String, token: String) -> Vec<u8> {
-        match compile(template, data, &user, kphis_util::util::str_some(&token)) {
+    pub async fn svg(template: String, data: String, hospital_name: String, user: String, token: String) -> Vec<u8> {
+        match compile(template, data, &user, kphis_util::util::str_some(&hospital_name), kphis_util::util::str_some(&token)) {
             Ok(document) => {
                 let v = document.pages().iter().map(|page| {
                     let size = page.frame.size();
@@ -37,8 +37,8 @@ kphis_worker::api! {
         }
     }
 
-    pub async fn pdf(template: String, data: String, title: String, author: String, user: String, token: String) -> Vec<u8> {
-        match compile(template, data, &user, kphis_util::util::str_some(&token)) {
+    pub async fn pdf(template: String, data: String, title: String, hospital_name: String, user: String, token: String) -> Vec<u8> {
+        match compile(template, data, &user, kphis_util::util::str_some(&hospital_name), kphis_util::util::str_some(&token)) {
             Ok(mut document) => {
                 let now = js_sys::Date::now() as i64;
                 let dt = time::OffsetDateTime::from_unix_timestamp(now / 1000).unwrap();
@@ -52,7 +52,7 @@ kphis_worker::api! {
                 ).map(typst_pdf::Timestamp::new_utc);
                 let info = document.info_mut();
                 info.title = kphis_util::util::str_some(&title).map(|t| t.into());
-                info.author = vec![author.into(), user.into()];
+                info.author = vec![hospital_name.into(), user.into()];
                 let pdf_option = typst_pdf::PdfOptions {
                     timestamp,
                     ..Default::default()
@@ -76,9 +76,9 @@ kphis_worker::api! {
     }
 }
 
-fn compile(template: String, data: String, user: &str, token: Option<String>) -> Result<PagedDocument, String> {
+fn compile(template: String, data: String, user: &str, hospital_name: Option<String>, token: Option<String>) -> Result<PagedDocument, String> {
     let mut world = SystemWorld::new();
-    world.compile(&template, &data, load_file, &user, token)
+    world.compile(&template, &data, load_file, &user, hospital_name, token)
 }
 
 fn load_file(path: PathBuf, token: &Option<String>) -> Result<Vec<u8>, FileError> {

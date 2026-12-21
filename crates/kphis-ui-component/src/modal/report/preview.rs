@@ -127,7 +127,7 @@ impl ReportPreview {
 
     async fn render_svg(&self, app: Rc<App>) {
         if let (Some(template), Some(data_json)) = (self.template.get_cloned(), self.data_json.get_cloned()) {
-            let bytes = app.typst_worker().await.svg(template, data_json, app.user_name().unwrap_or(String::from("ไม่ระบุผู้ใช้งาน")), app.token().unwrap_or_default()).await;
+            let bytes = app.typst_worker().await.svg(template, data_json, app.hospital_name().unwrap_or_default(), app.user_name().unwrap_or(String::from("ไม่ระบุผู้ใช้งาน")), app.token().unwrap_or_default()).await;
             let reports = if bytes.is_empty() {
                 vec![TypstSvg::default()]
             } else {
@@ -188,10 +188,7 @@ impl ReportPreview {
             let ids = self.ids.clone();
             let file_name = if let Some(report) = self.report.clone() { report.download_file_name(&ids) } else { String::from("CUSTOM") };
 
-            let author = app.app_status.lock_ref().as_ref().map(|app_status| app_status.hospital_name.clone()).unwrap_or_default();
-            let user = app.user.lock_ref().as_ref().map(|user| user.user.name.get_cloned()).unwrap_or_default();
-
-            let bytes = app.typst_worker().await.pdf(template, data_json, self.title(), author, user, app.token().unwrap_or_default()).await;
+            let bytes = app.typst_worker().await.pdf(template, data_json, self.title(), app.hospital_name().unwrap_or_default(), app.user_name().unwrap_or(String::from("ไม่ระบุผู้ใช้งาน")), app.token().unwrap_or_default()).await;
 
             if !bytes.is_empty() {
                 app.open_file_with_mime(&bytes, &file_name, "application/pdf");

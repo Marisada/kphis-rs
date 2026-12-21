@@ -137,8 +137,8 @@ impl MedReconcileRemed {
     fn save(modal: Rc<Self>, app: Rc<App>) {
         let visit_type_opt = modal.patient.lock_ref().as_ref().map(|pt| pt.visit_type());
         if let Some(visit_type) = visit_type_opt {
-            let hospital_name = app.app_status.lock_ref().as_ref().map(|api| api.hospital_name.clone());
-            let medrec_icode = app.state().hosxp_medrec_icode();
+            let hospital_name = app.hospital_name();
+            let medrec_icode = app.hosxp_medrec_icode();
             let items = modal
                 .selected_meds
                 .lock_ref()

@@ -656,6 +656,9 @@ impl AppState {
     pub fn hosxp_vn_len(&self) -> usize {
         self.app_status.lock_ref().as_ref().map(|status| status.hosxp_vn_length).unwrap_or(12)
     }
+    pub fn hospital_name(&self) -> Option<String> {
+        self.app_status.lock_ref().as_ref().map(|status| status.hospital_name.clone())
+    }
     pub fn hosxp_hn_len_signal(&self) -> impl Signal<Item = usize> + use<> {
         self.app_status.signal_ref(|opt_status| opt_status.as_ref().map(|status| status.hosxp_hn_length).unwrap_or(7))
     }

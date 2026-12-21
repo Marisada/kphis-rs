@@ -94,7 +94,8 @@ impl SystemWorld {
         data_slot.file.set(|| Ok(data.as_bytes().to_vec()), |bytes, _| Ok(Bytes::new(bytes)));
 
         let mut matermark_slot = FileSlot::new(watermark_id);
-        let watermark = ["โดย ", &user.user.name, "\n", &datetime_th(&now())].concat();
+        let hosp_name = app.as_ref().map(|asset| [&asset.app_config.hospital_name, "\n"].concat()).unwrap_or_default();
+        let watermark = [&user.user.name, "\n", &hosp_name, &datetime_th(&now())].concat();
         matermark_slot.source.set(|| Ok(watermark.as_bytes().to_vec()), |bytes, prev| create_source(watermark_id, &bytes, prev));
         matermark_slot.file.set(|| Ok(watermark.as_bytes().to_vec()), |bytes, _| Ok(Bytes::new(bytes)));
 

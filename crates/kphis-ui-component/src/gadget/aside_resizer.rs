@@ -157,7 +157,7 @@ impl AsideResizerCpn {
                 let bytes = app
                     .typst_worker()
                     .await
-                    .svg(response.typ, response.data_json, app.user_name().unwrap_or(String::from("ไม่ระบุผู้ใช้งาน")), app.token().unwrap_or_default())
+                    .svg(response.typ, response.data_json, app.hospital_name().unwrap_or_default(), app.user_name().unwrap_or(String::from("ไม่ระบุผู้ใช้งาน")), app.token().unwrap_or_default())
                     .await;
                 let reports = if bytes.is_empty() {
                     vec![TypstSvg::default()]

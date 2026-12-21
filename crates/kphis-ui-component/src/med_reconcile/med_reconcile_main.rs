@@ -590,7 +590,7 @@ impl MedReconcileCpn {
                                                                 .class(class::BTN_SM_GRAY)
                                                                 .text("รับยาที่นี่")
                                                                 .event(clone!(app, page => move |_:events::Click| {
-                                                                    let hosp_name = app.app_status.lock_ref().as_ref().map(|aps| aps.hospital_name.clone()).unwrap_or_default();
+                                                                    let hosp_name = app.hospital_name().unwrap_or_default();
                                                                     if hosp_name != page.receive_from.get_cloned() {
                                                                         page.receive_from.set(hosp_name);
                                                                         page.changed.set_neq(true);
