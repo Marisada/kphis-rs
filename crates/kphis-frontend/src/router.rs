@@ -120,9 +120,13 @@ async fn render_inner(route: Route, app: Rc<App>) -> Dom {
                         .style("width", "100%")
                         .style("height", "100%")
                         .style("inset", "0px")
-                        .style("background-repeat", "repeat")
                         .style("z-index", "1081")
                         .style("background-image", app.watermark_image_url())
+                        // 480x480, repeat horizontally and vertically
+                        .style("background-repeat", "repeat")
+                        // // 100% wide, repeat vertically
+                        // .style("background-repeat", "repeat-y")
+                        // .style("background-size", "100% auto")
                     }),
                     // GET `EndPoint::UserConfig`
                     // PATCH `EndPoint::User`

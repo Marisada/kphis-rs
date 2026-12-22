@@ -980,6 +980,7 @@ git pull wsl some-branch
 - bootstrap : 1000(dropdown), 1050(modal backdrop), 1055(modal), 1080(tooltip), 1090 (toast)
 - screen watermark: 1081
 - zoomist container: 1082
+- report preview modal: 1082
 - global prompt/confirm popup: 1088
 - global alert: 1099
 - viewer.js container: 2015

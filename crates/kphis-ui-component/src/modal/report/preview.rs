@@ -233,6 +233,8 @@ impl ReportPreview {
 
     pub fn render_modal(modal: Rc<Self>, display: Mutable<Option<Rc<Self>>>, app: Rc<App>) -> Dom {
         html!("div", {
+            // overide Bootstrap's value (1055) to hide watermark (1081)
+            .style("z-index", "1082")
             .child(Self::render_dialog(modal, display.clone(), app.clone()))
             .apply(modal_show_option_mixins(display, app))
         })

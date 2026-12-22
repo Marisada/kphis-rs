@@ -974,6 +974,7 @@ impl AppState {
     }
 
     pub fn watermark_image_url(&self) -> String {
+        // 480x480, repeat horizontally and vertically
         let raw_svg = [
             "<svg width='480' height='480' xmlns='http://www.w3.org/2000/svg'><text fill='#888888' x='50%' y='50%' font-size='24' text-anchor='middle' font-family='Arial, Helvetica, sans-serif' transform='rotate(-32 240 240)' opacity='0.15'><tspan x='50%' dy='0'>",
             &self.user_name().unwrap_or_default(),
@@ -982,6 +983,17 @@ impl AppState {
             "</tspan><tspan x='50%' dy='2rem'>",
             &datetime_th(&js_now()),
             "</tspan></text></svg>"].concat();
+
+        // // 100% wide, repeat vertically
+        // let raw_svg = [
+        //     "<svg width='480' height='280' xmlns='http://www.w3.org/2000/svg'><text fill='#888888' x='50%' y='90' font-size='24' text-anchor='middle' font-family='Arial, Helvetica, sans-serif' transform='rotate(-20 240 140)' opacity='0.15'>\
+        //     <tspan x='50%' dy='0'>",
+        //     &self.user_name().unwrap_or_default(),
+        //     "</tspan><tspan x='50%' dy='3rem'>",
+        //     &self.hospital_name().unwrap_or_default(),
+        //     "</tspan><tspan x='50%' dy='3rem'>",
+        //     &datetime_th(&js_now()),
+        //     "</tspan></text></svg>"].concat();
 
         ["url(data:image/svg+xml,", &urlencoding::encode(&raw_svg), ")"].concat()
     }
