@@ -10,7 +10,7 @@ use cryptographic_message_syntax::Oid;
 use moph_provider_client::MophProviderIdClient;
 use pasetors::{
     keys::{AsymmetricKeyPair, Generate},
-    version4::V4,
+    version6::V6,
 };
 use sqlx::{MySql, Pool};
 use std::{
@@ -84,7 +84,7 @@ pub struct ApiState {
     pub roles: Arc<Mutex<HashMap<String, Vec<String>>>>,
     pub roles_permissions: Arc<Mutex<HashMap<String, HashSet<Permission>>>>,
     pub paseto_public: Arc<String>,
-    pub paseto: Arc<AsymmetricKeyPair<V4>>,
+    pub paseto: Arc<AsymmetricKeyPair<V6>>,
     pub json_handle: Arc<RwLock<JsonActorHandle>>,
     pub pdf_signer: Option<Arc<PdfSigner>>,
     pub db_pool: Pool<MySql>,
@@ -437,7 +437,7 @@ impl ApiState {
             panic!("Config's 'shift-xxx-start' time not in order");
         }
 
-        let paseto = Arc::new(AsymmetricKeyPair::<V4>::generate().expect("Fail generating keypair"));
+        let paseto = Arc::new(AsymmetricKeyPair::<V6>::generate().expect("Fail generating keypair"));
         let paseto_public = Arc::new(general_purpose::URL_SAFE_NO_PAD.encode(paseto.public.as_bytes()));
 
         let pacs_client = reqwest::Client::builder()

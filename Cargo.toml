@@ -78,7 +78,7 @@ log = "0.4"
 md-5 = "0.11"
 moph-provider-client = { git = "https://codeberg.org/Marisada/moph-provider-client" }
 num = "0.4"
-pasetors = "0.8"
+pasetors = "0.9"
 rand = "0.10"
 regex = "1"
 rust_decimal = { version = "1", default-features = false, features = [ "serde", "serde_json" ] }

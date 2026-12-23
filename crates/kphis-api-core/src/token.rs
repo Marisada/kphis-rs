@@ -2,7 +2,7 @@ use pasetors::{
     Public,
     keys::{AsymmetricPublicKey, AsymmetricSecretKey},
     token::UntrustedToken,
-    version4::{PublicToken, V4},
+    version6::{PublicToken, V6},
 };
 use ulid::Ulid;
 
@@ -31,7 +31,7 @@ pub fn gen_token_public(
     exp_minute: (u64, u64), // (access, refresh)
     old_rexp: Option<u64>,
     token_type: TokenType,
-    key: &AsymmetricSecretKey<V4>,
+    key: &AsymmetricSecretKey<V6>,
 ) -> Result<String, AppError> {
     let (access_minute, refresh_minute) = exp_minute;
     let iat = get_timestamp_server()?;
@@ -47,14 +47,14 @@ pub fn gen_token_public(
         iat,
         exp,
     };
-    let message = serde_json::to_vec(&claims).map_err(|e| Source::SerdeJson.to_error(500, e, "Generate Token"))?;
+    let message = serde_json::to_string(&claims).map_err(|e| Source::SerdeJson.to_error(500, e, "Generate Token"))?;
     let token = PublicToken::sign(key, &message, None, Some(SERVER_ENTITY.as_bytes())).map_err(|e| Source::Pasetors.to_error(500, e, "Generate Token"))?;
 
     Ok(token)
 }
 
-pub fn get_claim_public(token: &str, public_key: &AsymmetricPublicKey<V4>) -> Result<Claims, AppError> {
-    let untrusted_token = UntrustedToken::<Public, V4>::try_from(token).map_err(|_e| AppError::app_401("Verify Token"))?;
+pub fn get_claim_public(token: &str, public_key: &AsymmetricPublicKey<V6>) -> Result<Claims, AppError> {
+    let untrusted_token = UntrustedToken::<Public, V6>::try_from(token).map_err(|_e| AppError::app_401("Verify Token"))?;
     let trusted_token = PublicToken::verify(public_key, &untrusted_token, None, Some(SERVER_ENTITY.as_bytes())).map_err(|_e| AppError::app_401("Verify Token"))?;
 
     let claims_string = trusted_token.payload();
@@ -73,13 +73,15 @@ mod tests {
 
     #[test]
     fn test_gen_new_access_token_and_get_claim_public() {
-        let paseto = AsymmetricKeyPair::<V4>::generate().expect("Fail generating keypair");
+        let paseto = AsymmetricKeyPair::<V6>::generate().expect("Fail generating keypair");
         let token = gen_token_public(999, (3, 30), None, TokenType::Access, &paseto.secret).unwrap();
         let claims = get_claim_public(&token, &paseto.public).unwrap();
 
-        // dbg!(&token);
-        // dbg!(general_purpose::URL_SAFE_NO_PAD.encode(&paseto.public.as_bytes()));
-        // dbg!(claims.iat);
+        // // for test_get_claim_from_token_and_key()
+        // use base64::{Engine, engine::general_purpose};
+        // dbg!(&token); // token
+        // dbg!(general_purpose::URL_SAFE_NO_PAD.encode(&paseto.public.as_bytes())); // key
+        // dbg!(claims.iat); // iat
 
         assert_eq!(claims.sub, Ulid(999).to_string());
         assert_eq!(claims.act, TokenType::Access.string());
@@ -88,7 +90,7 @@ mod tests {
 
     #[test]
     fn test_gen_old_access_token_and_get_claim_public() {
-        let paseto = AsymmetricKeyPair::<V4>::generate().expect("Fail generating keypair");
+        let paseto = AsymmetricKeyPair::<V6>::generate().expect("Fail generating keypair");
         let token = gen_token_public(999, (3, 30), Some(1234567890), TokenType::Access, &paseto.secret).unwrap();
         let claims = get_claim_public(&token, &paseto.public).unwrap();
 
@@ -99,7 +101,7 @@ mod tests {
 
     #[test]
     fn test_gen_new_refresh_token_and_get_claim_public() {
-        let paseto = AsymmetricKeyPair::<V4>::generate().expect("Fail generating keypair");
+        let paseto = AsymmetricKeyPair::<V6>::generate().expect("Fail generating keypair");
         let token = gen_token_public(999, (3, 30), None, TokenType::Refresh, &paseto.secret).unwrap();
         let claims = get_claim_public(&token, &paseto.public).unwrap();
 
@@ -110,7 +112,7 @@ mod tests {
 
     #[test]
     fn test_gen_old_refresh_token_and_get_claim_public() {
-        let paseto = AsymmetricKeyPair::<V4>::generate().expect("Fail generating keypair");
+        let paseto = AsymmetricKeyPair::<V6>::generate().expect("Fail generating keypair");
         let token = gen_token_public(999, (3, 30), Some(1234567890), TokenType::Refresh, &paseto.secret).unwrap();
         let claims = get_claim_public(&token, &paseto.public).unwrap();
 
