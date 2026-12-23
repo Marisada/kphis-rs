@@ -739,100 +739,120 @@ mod tests {
 
         let not_select = select_raw_query_to_json_string("DELETE * FROM hos","id^ID^str","1", &app_assets,&tester.db_pool,&tester.hosxp,&tester.kphis,&tester.kphis_extra,&tester.kphis_log).await;
         assert!(not_select.is_err());
-
-        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/create/hosxp/patient_image.sql")).execute(&tester.db_pool).await.unwrap();
-        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/insert/hosxp/patient_image.sql")).execute(&tester.db_pool).await.unwrap();
-        let hosxp_blob = select_raw_query_to_json_string(
-            "SELECT * FROM __HOSXP__.patient_image WHERE hn=?;",
-            "hn^HN^str", "0001234",
-            &app_assets,&tester.db_pool,&tester.hosxp,&tester.kphis,&tester.kphis_extra,&tester.kphis_log,
-        ).await.unwrap();
-        assert_eq!(
-            hosxp_blob,
-            "{\"data\":[\
+        {
+            sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/create/hosxp/patient_image.sql")).execute(&tester.db_pool).await.unwrap();
+            sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/insert/hosxp/patient_image.sql")).execute(&tester.db_pool).await.unwrap();
+            let result_str = select_raw_query_to_json_string(
+                "SELECT * FROM __HOSXP__.patient_image WHERE hn=?;",
+                "hn^HN^str", "0001234",
+                &app_assets,&tester.db_pool,&tester.hosxp,&tester.kphis,&tester.kphis_extra,&tester.kphis_log,
+            ).await.unwrap();
+            let expect_str = "{\"data\":[\
                 {\"capture_date\":null,\"height\":null,\"hn\":\"0001234\",\"hos_guid\":null,\"hos_guid_ext\":null,\"image\":\"_9j_4AAQSkZJRgABAQEAYABgAAD_2wBDAAIBAQEBAQIBAQECAgICAgQDAgICAgUEBAMEBgUGBgYFBgYGBwkIBgcJBwYGCAsICQoKCgoKBggLDAsKDAkKCgr_2wBDAQICAgICAgUDAwUKBwYHCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgr_wAARCACyAJQDASIAAhEBAxEB_8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL_8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4-Tl5ufo6erx8vP09fb3-Pn6_8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL_8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3-Pn6_9oADAMBAAIRAxEAPwD9_KKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiory9tNPtXvb64SKKNcvI5wAK888U_Gy5kdrTwrbhEHH2qdcsfdV6D8c_QUAekUV4Pf8AirxLqjl7_XLqTP8ACZiF_IcCqsWpajbtvgv5kbOcpKQf0NAH0FRXjOifFLxhozqH1E3cQ6xXXzZ_4F1H516N4N-Imi-L1-zx5t7sDLW0jZz7qf4h-vtQB0FFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFIzKil3YAAZJJ4Apa5f4ua6-j-E3t4H2y3r-SCOoXGW_QY_GgDhfiP47n8V6k1paSlbCB8QoD_AKwj-M_09BXM0UUAFFFFABT7e4ntJ0ubaZo5I2DI6HBUjoRTKKAPZvhx41XxfpBF0QLy2wtwo_i9HH1_nXRV4n8O9dfQPFlrcb8RTOIZx2KscfocH8K9soAKKKKACiiigAooooAKKKKACiiigArzj48zsbnTbbPyhJW_ElR_SvR68--PFi7W-nakq_KjyRufcgEfyNAHnFFFFABRRRQAUUUUAKrMrBlOCDkEV9B2kpntIpz1eNWP4ivALK1lvryKyhGXmkVEHqScCvoGKNYo1iXoqgCgB1FFFABRRRQAUUUUAFFFFABRRRQAVk-N_Dw8T-G7jS0A80rvtyezjkfn0_GtaigD55likhkaGZCroxVlYYII6im16b8TvhpJqsj-IvD8ObjGbm3Uf6z_AGl_2vbv9evmbo8bmORCrKcMrDBBoASiiigAoorX8JeDdW8X3wt7GIrCp_f3LD5Yx_U-1AGz8HfDMmreIP7anj_0ex5BI4aQ_dH4dfwHrXrFU9B0Ow8OaXFpOmx7Y4xyT1c92PuauUAFFFFABRRRQAUUUUAFFFFABRRRQAUUVV1DW9G0r_kJ6rb257CaZVJ_AmgC1WJ4m-H_AIa8UkzX1n5c5H_HzAdr_j2b8RSt8RPBKnB8R2_4En-lH_CxvBH_AEMdv-v-FAHH6h8CdQRydK12GRewuIyhH4jOarRfA3xOz4m1KxVc8kO5P5ba7n_hY3gj_oY7f9f8KP8AhY3gj_oY7f8AX_CgDC0T4IaLaOJtb1CS7I58pF8tPx5JP5iuysrGz062WzsLVIYkGFjjUACsr_hY3gj_AKGO3_X_AAo_4WN4I_6GO3_X_CgDaorKtvHPg-8bZB4jtMk8BpgufzxWpHJHKgkicMrDIZTkGgBaKKKACiiigAooooAKKKKACor29tNOtJL6-nWKGJd0kjHgCpa8r-L_AIwk1TVT4cspSLa0bE20_wCsl759h0-uaAE8Y_F7VtWkey8Ou1pag480cSyD1z_CPpz71x0kkk0hlmkZmY5ZmOSTTaKACiiigAooooAKKKKACtDQfFWveG5xNpGovGM5aInKN9VPFZ9FAHsfgT4jWHi-P7HcILe-RctDnhx6r_h1HvXS18-Wd5c6fdR3tnM0csTho3U8givbvBniWLxX4fh1VQBIfkuEH8Ljr_iPY0AatFFFABRRRQAUUUUAVtYvxpek3OpMM_Z7d5MeuFJrwKWWSeVp5nLO7FmY9yepr27x-xXwXqRU4_0VhXh9ABRRRQAUUUUAFFFFABRRRQAUUUUAFd78CtUdNRvdGZvlkhEyj0KnB_PcPyrgq6z4MMV8aAA9bWQH9KAPXKKKKACiiigAooooAx_iD_yJWpf9erV4fXuHxB_5ErUv-vVq8PoAKKKKACiiigAooooAKKKKACiiigArrPgz_wAjqv8A16yf0rk66z4M_wDI6r_16yf0oA9cooooAKKKKACiiigDH-IP_Ilal_16tXh9e4fEH_kStS_69Wrw-gAooooAKKKKACiiigAooooAKKKKACus-DP_ACOq_wDXrJ_SuTrrPgz_AMjqv_XrJ_SgD1yiiigAooooAKKKKAMf4g_8iVqX_Xq1eH17h8Qf-RK1L_r1avD6ACiiigAooooAKKKKACiiigAooooAK6z4M_8AI6r_ANesn9K5Ous-DP8AyOq_9esn9KAPXKKKKACiiigAooooAx_H_wDyJmpf9erV4ngegoooAMD0FGB6CiigAwPQUYHoKKKADA9BRgegoooAMD0FGB6CiigAwPQUYHoKKKADA9BXVfBwAeM1wP8Al2k_pRRQB61RRRQAUUUUAf_Z\",\"image_name\":\"OPD\",\"width\":null}\
-            ],\"hn\":\"0001234\"}",
-        );
+            ],\"hn\":\"0001234\"}";
+            assert_eq!(
+                serde_json::from_str::<serde_json::Value>(&result_str).unwrap(),
+                serde_json::from_str::<serde_json::Value>(expect_str).unwrap(),
+            );
+        }
 
-        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/create/kphis/ipd_vs_o2.sql")).execute(&tester.db_pool).await.unwrap();
-        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/insert/kphis/ipd_vs_o2.sql")).execute(&tester.db_pool).await.unwrap();
-        let kphis_system_list = select_raw_query_to_json_string(
-            "SELECT * FROM __KPHIS__.ipd_vs_o2 WHERE o2_id=?;",
-            "o2^O2^(o2)", "1",
-            &app_assets,&tester.db_pool,&tester.hosxp,&tester.kphis,&tester.kphis_extra,&tester.kphis_log,
-        ).await.unwrap();
-        assert_eq!(
-            kphis_system_list,
-            "{\"data\":[{\"o2_id\":1,\"o2_name\":\"Canular\"}],\"o2\":\"Canular\"}",
-        );
-        let kphis_system_list_many = select_raw_query_to_json_string(
-            "SELECT * FROM __KPHIS__.ipd_vs_o2 WHERE o2_id IN (?);",
-            "o2^O2^[(o2)]", "1,2,3",
-            &app_assets,&tester.db_pool,&tester.hosxp,&tester.kphis,&tester.kphis_extra,&tester.kphis_log,
-        ).await.unwrap();
-        assert_eq!(
-            kphis_system_list_many,
-            "{\"data\":[\
+        {
+            sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/create/kphis/ipd_vs_o2.sql")).execute(&tester.db_pool).await.unwrap();
+            sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/insert/kphis/ipd_vs_o2.sql")).execute(&tester.db_pool).await.unwrap();
+            let result_str = select_raw_query_to_json_string(
+                "SELECT * FROM __KPHIS__.ipd_vs_o2 WHERE o2_id=?;",
+                "o2^O2^(o2)", "1",
+                &app_assets,&tester.db_pool,&tester.hosxp,&tester.kphis,&tester.kphis_extra,&tester.kphis_log,
+            ).await.unwrap();
+            let expect_str = "{\"data\":[{\"o2_id\":1,\"o2_name\":\"Canular\"}],\"o2\":\"Canular\"}";
+            assert_eq!(
+                serde_json::from_str::<serde_json::Value>(&result_str).unwrap(),
+                serde_json::from_str::<serde_json::Value>(expect_str).unwrap(),
+            );
+        }
+        {
+            let result_str = select_raw_query_to_json_string(
+                "SELECT * FROM __KPHIS__.ipd_vs_o2 WHERE o2_id IN (?);",
+                "o2^O2^[(o2)]", "1,2,3",
+                &app_assets,&tester.db_pool,&tester.hosxp,&tester.kphis,&tester.kphis_extra,&tester.kphis_log,
+            ).await.unwrap();
+            let expect_str = "{\"data\":[\
                 {\"o2_id\":1,\"o2_name\":\"Canular\"},\
                 {\"o2_id\":2,\"o2_name\":\"Mask c bag\"},\
                 {\"o2_id\":3,\"o2_name\":\"Collar\"}\
-            ],\"o2\":[\"Canular\",\"Mask c bag\",\"Collar\"]}",
-        );
+            ],\"o2\":[\"Canular\",\"Mask c bag\",\"Collar\"]}";
+            assert_eq!(
+                serde_json::from_str::<serde_json::Value>(&result_str).unwrap(),
+                serde_json::from_str::<serde_json::Value>(expect_str).unwrap(),
+            );
+        }
 
-        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/create/kphis/ipd_io.sql")).execute(&tester.db_pool).await.unwrap();
-        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/insert/kphis/ipd_io.sql")).execute(&tester.db_pool).await.unwrap();
-        let kphis_array_one = select_raw_query_to_json_string(
-            "SELECT * FROM __KPHIS__.ipd_io WHERE an IN (?) AND io_date > ?;",
-            "an^AN^[str]|io_date^IO date^date", "660001234|2024-01-10",
-            &app_assets,&tester.db_pool,&tester.hosxp,&tester.kphis,&tester.kphis_extra,&tester.kphis_log,
-        ).await.unwrap();
-        assert_eq!(
-            kphis_array_one,
-            "{\"an\":[\"660001234\"],\"data\":[\
+        {
+            sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/create/kphis/ipd_io.sql")).execute(&tester.db_pool).await.unwrap();
+            sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/insert/kphis/ipd_io.sql")).execute(&tester.db_pool).await.unwrap();
+            let result_str = select_raw_query_to_json_string(
+                "SELECT * FROM __KPHIS__.ipd_io WHERE an IN (?) AND io_date > ?;",
+                "an^AN^[str]|io_date^IO date^date", "660001234|2024-01-10",
+                &app_assets,&tester.db_pool,&tester.hosxp,&tester.kphis,&tester.kphis_extra,&tester.kphis_log,
+            ).await.unwrap();
+            let expect_str = "{\"an\":[\"660001234\"],\"data\":[\
                 {\"an\":\"660001234\",\"create_datetime\":\"2024-01-01 11:11:11.0\",\"create_user\":\"admin\",\"io_date\":\"2024-01-11\",\"io_id\":2,\"io_oral_absorb\":77,\"io_oral_amount\":77,\"io_oral_carry_forward\":77,\"io_oral_name\":\"Water\",\"io_oral_remark\":null,\"io_output_amount\":77,\"io_output_remark\":\"Remark\",\"io_output_type\":\"urine\",\"io_parenteral_absorb\":77.0,\"io_parenteral_amount\":222.0,\"io_parenteral_carry_forward\":77.0,\"io_parenteral_name\":\"0.9% NSS\",\"io_parenteral_remark\":null,\"io_parenteral_type\":\"iv\",\"io_time\":\"11:11:11.0\",\"update_datetime\":\"2024-01-01 11:11:11.0\",\"update_user\":\"admin\",\"version\":1},\
                 {\"an\":\"660001234\",\"create_datetime\":\"2024-01-01 11:11:11.0\",\"create_user\":\"admin\",\"io_date\":\"2024-01-21\",\"io_id\":3,\"io_oral_absorb\":77,\"io_oral_amount\":77,\"io_oral_carry_forward\":77,\"io_oral_name\":\"Water\",\"io_oral_remark\":null,\"io_output_amount\":77,\"io_output_remark\":\"Remark\",\"io_output_type\":\"urine\",\"io_parenteral_absorb\":77.0,\"io_parenteral_amount\":222.0,\"io_parenteral_carry_forward\":77.0,\"io_parenteral_name\":\"0.9% NSS\",\"io_parenteral_remark\":null,\"io_parenteral_type\":\"iv\",\"io_time\":\"11:11:11.0\",\"update_datetime\":\"2024-01-01 11:11:11.0\",\"update_user\":\"admin\",\"version\":1}\
-            ],\"io_date\":\"2024-01-10\"}",
-        );
-
-        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/create/kphis_extra/ipd_dc_plan.sql")).execute(&tester.db_pool).await.unwrap();
-        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/insert/kphis_extra/ipd_dc_plan.sql")).execute(&tester.db_pool).await.unwrap();
-        let kphis_extra_list = select_raw_query_to_json_string(
-            "SELECT * FROM __KPHIS_EXTRA__.ipd_dc_plan WHERE an=?;",
-            "an^AN^(str,660001234,Mr.A)", "660001234",
-            &app_assets,&tester.db_pool,&tester.hosxp,&tester.kphis,&tester.kphis_extra,&tester.kphis_log,
-        ).await.unwrap();
-        assert_eq!(
-            kphis_extra_list,
-            "{\"an\":\"Mr.A\",\"data\":[\
+            ],\"io_date\":\"2024-01-10\"}";
+            assert_eq!(
+                serde_json::from_str::<serde_json::Value>(&result_str).unwrap(),
+                serde_json::from_str::<serde_json::Value>(expect_str).unwrap(),
+            );
+        }
+        
+        {
+            sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/create/kphis_extra/ipd_dc_plan.sql")).execute(&tester.db_pool).await.unwrap();
+            sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/insert/kphis_extra/ipd_dc_plan.sql")).execute(&tester.db_pool).await.unwrap();
+            let result_str = select_raw_query_to_json_string(
+                "SELECT * FROM __KPHIS_EXTRA__.ipd_dc_plan WHERE an=?;",
+                "an^AN^(str,660001234,Mr.A)", "660001234",
+                &app_assets,&tester.db_pool,&tester.hosxp,&tester.kphis,&tester.kphis_extra,&tester.kphis_log,
+            ).await.unwrap();
+            let expect_str = "{\"an\":\"Mr.A\",\"data\":[\
                 {\"an\":\"660001234\",\"appoint_date\":\"2024-01-01\",\"appoint_for\":\"F/U\",\"appoint_place\":\"OPD\",\"appoint_time\":\"11:11:11.0\",\"create_datetime\":\"2024-01-01 11:11:11.0\",\"create_user\":\"user\",\"dc_datetime\":\"2024-01-01 11:11:11.0\",\"dc_plan_id\":1,\"dc_symptom\":\"Good\",\"dc_type_ok\":\"Y\",\"dc_type_other\":null,\"dc_type_refer\":null,\"diet_datetime\":null,\"diet_doctor\":\"007\",\"diet_other\":null,\"diet_patient_ok\":\"Y\",\"diet_relatives_ok\":\"Y\",\"diet_text\":\"diet-text\",\"dx_datetime\":null,\"dx_doctor\":\"007\",\"dx_id\":1,\"dx_other\":null,\"dx_patient_ok\":\"Y\",\"dx_relatives_ok\":\"Y\",\"dx_text\":\"dx-text\",\"env_datetime\":null,\"env_doctor\":\"007\",\"env_other\":null,\"env_patient_ok\":\"Y\",\"env_relatives_ok\":\"Y\",\"env_text\":\"env-text\",\"health_datetime\":null,\"health_doctor\":\"007\",\"health_other\":null,\"health_patient_ok\":\"Y\",\"health_relatives_ok\":\"Y\",\"health_text\":\"health-text\",\"inst_ett\":null,\"inst_foley\":null,\"inst_ng\":null,\"inst_none\":\"Y\",\"inst_other\":null,\"inst_tt\":null,\"med_datetime\":null,\"med_doctor\":\"007\",\"med_other\":null,\"med_patient_ok\":\"Y\",\"med_relatives_ok\":\"Y\",\"med_text\":\"med-text\",\"out_datetime\":null,\"out_doctor\":\"007\",\"out_other\":null,\"out_patient_ok\":\"Y\",\"out_relatives_ok\":\"Y\",\"out_text\":\"out-text\",\"refer_to\":null,\"tx_datetime\":null,\"tx_doctor\":\"007\",\"tx_other\":null,\"tx_patient_ok\":\"Y\",\"tx_relatives_ok\":\"Y\",\"tx_text\":\"tx-text\",\"update_datetime\":\"2024-01-01 11:11:11.0\",\"update_user\":\"user\",\"version\":1,\"with_appoint\":\"Y\",\"with_cert\":\"Y\",\"with_drug\":\"Y\",\"with_other\":null}\
-            ]}",
-        );
-
-        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/create/kphis_log/ipt_log.sql")).execute(&tester.db_pool).await.unwrap();
-        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/insert/kphis_log/ipt_log.sql")).execute(&tester.db_pool).await.unwrap();
-        let kphis_log_array_many = select_raw_query_to_json_string(
-            "SELECT * FROM __KPHIS_LOG__.ipt_log WHERE an IN (?) AND ipt_log_type=?;",
-            "an^AN^[str]|log_type^Log Type^str", "660001234,990001234|D",
-            &app_assets,&tester.db_pool,&tester.hosxp,&tester.kphis,&tester.kphis_extra,&tester.kphis_log,
-        ).await.unwrap();
-        assert_eq!(
-            kphis_log_array_many,
-            "{\"an\":[\"660001234\",\"990001234\"],\"data\":[\
+            ]}";
+            assert_eq!(
+                serde_json::from_str::<serde_json::Value>(&result_str).unwrap(),
+                serde_json::from_str::<serde_json::Value>(expect_str).unwrap(),
+            );
+        }
+        
+        {
+            sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/create/kphis_log/ipt_log.sql")).execute(&tester.db_pool).await.unwrap();
+            sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/insert/kphis_log/ipt_log.sql")).execute(&tester.db_pool).await.unwrap();
+            let result_str = select_raw_query_to_json_string(
+                "SELECT * FROM __KPHIS_LOG__.ipt_log WHERE an IN (?) AND ipt_log_type=?;",
+                "an^AN^[str]|log_type^Log Type^str", "660001234,990001234|D",
+                &app_assets,&tester.db_pool,&tester.hosxp,&tester.kphis,&tester.kphis_extra,&tester.kphis_log,
+            ).await.unwrap();
+            let expect_str = "{\"an\":[\"660001234\",\"990001234\"],\"data\":[\
                 {\"an\":\"660001234\",\"create_datetime\":\"2023-12-31 23:59:59.0\",\"hn\":\"0001234\",\"ipt_log_id\":1,\"ipt_log_type\":\"D\",\"vn\":\"661231235959\",\"ward\":\"01\"}\
-            ],\"log_type\":\"D\"}",
-        );
-        let kphis_log_array_list_many = select_raw_query_to_json_string(
-            "SELECT * FROM __KPHIS_LOG__.ipt_log WHERE an IN (?) AND ipt_log_type IN (?);",
-            "an^AN^[str]|log_type^Log Type^[(str,D,Delete,I,Insert)]", "660001234,990001234|D,I",
-            &app_assets,&tester.db_pool,&tester.hosxp,&tester.kphis,&tester.kphis_extra,&tester.kphis_log,
-        ).await.unwrap();
-        assert_eq!(
-            kphis_log_array_list_many,
-            "{\"an\":[\"660001234\",\"990001234\"],\"data\":[\
+            ],\"log_type\":\"D\"}";
+            assert_eq!(
+                serde_json::from_str::<serde_json::Value>(&result_str).unwrap(),
+                serde_json::from_str::<serde_json::Value>(expect_str).unwrap(),
+            );
+        }
+        {
+            let result_str = select_raw_query_to_json_string(
+                "SELECT * FROM __KPHIS_LOG__.ipt_log WHERE an IN (?) AND ipt_log_type IN (?);",
+                "an^AN^[str]|log_type^Log Type^[(str,D,Delete,I,Insert)]", "660001234,990001234|D,I",
+                &app_assets,&tester.db_pool,&tester.hosxp,&tester.kphis,&tester.kphis_extra,&tester.kphis_log,
+            ).await.unwrap();
+            let expect_str = "{\"an\":[\"660001234\",\"990001234\"],\"data\":[\
                 {\"an\":\"660001234\",\"create_datetime\":\"2023-12-31 23:59:59.0\",\"hn\":\"0001234\",\"ipt_log_id\":1,\"ipt_log_type\":\"D\",\"vn\":\"661231235959\",\"ward\":\"01\"},\
                 {\"an\":\"660001234\",\"create_datetime\":\"2023-12-31 23:59:59.0\",\"hn\":\"0001234\",\"ipt_log_id\":2,\"ipt_log_type\":\"I\",\"vn\":\"661231235959\",\"ward\":\"01\"}\
-            ],\"log_type\":[\"Delete\",\"Insert\"]}",
-        );
+            ],\"log_type\":[\"Delete\",\"Insert\"]}";
+            assert_eq!(
+                serde_json::from_str::<serde_json::Value>(&result_str).unwrap(),
+                serde_json::from_str::<serde_json::Value>(expect_str).unwrap(),
+            );
+        }
     }
 
     #[tokio::test]
