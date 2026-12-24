@@ -329,8 +329,10 @@ pub fn find_first_icd10(search_text: &str) -> Option<String> {
 }
 
 /// `A00`, `a000`, `B1234`, `b12345`
+/// - NOTE: start with Uppercase or Lowercase, the rest are number
+/// - `B12` is vitamin names, `B12` not a valid ICD10
 pub fn is_icd10_without_dot(text: &str) -> bool {
-    if text.len() < 3 || ["B12", "B15", "b12", "b15"].contains(&text) {
+    if text.len() < 3 || ["B12", "b12"].contains(&text) {
         false
     } else {
         let mut chars = text.chars();
@@ -350,10 +352,9 @@ pub fn is_icd10_without_dot(text: &str) -> bool {
 
 /// check only first 3 chars, support `A00`, `A09.9`, `A01-A09`, `A01.-`
 /// - NOTE: MUST start with Uppercase charactor
-/// - `B12` and `B15` is vitamin names, `B12` and 'B15' not a valid ICD10
-///    we  
+/// - `B12` is vitamin names, `B12` not a valid ICD10
 pub fn is_icd10_resemble(text: &str) -> bool {
-    if text.len() < 3 || ["B12", "B15"].contains(&text) {
+    if text.len() < 3 || "B12" == text {
         false
     } else {
         let mut chars = text.chars();
@@ -827,10 +828,10 @@ pub mod tests {
         assert_eq!(find_first_icd10("both a09.0.1 and A099"), Some(String::from("a0901")));
         assert_eq!(find_first_icd10("maybe a09b or A09c"), None);
         assert_eq!(find_first_icd10("B12"), None);
-        assert_eq!(find_first_icd10("B15"), None);
+        assert_eq!(find_first_icd10("B15"), Some(String::from("B15")));
         assert_eq!(find_first_icd10("Vitamin b12"), None);
-        assert_eq!(find_first_icd10("vitamin b15"), None);
-        assert_eq!(find_first_icd10("both vitamin b15 and b99"), Some(String::from("b99")));
+        assert_eq!(find_first_icd10("vitamin b15"), Some(String::from("b15")));
+        assert_eq!(find_first_icd10("both vitamin b12 and b99"), Some(String::from("b99")));
     }
 
     #[test]
@@ -843,9 +844,9 @@ pub mod tests {
         assert!(is_icd10_without_dot("B121"));
         assert!(is_icd10_without_dot("B151"));
         assert!(!is_icd10_without_dot("B12"));
-        assert!(!is_icd10_without_dot("B15"));
+        assert!(is_icd10_without_dot("B15"));
         assert!(!is_icd10_without_dot("b12"));
-        assert!(!is_icd10_without_dot("b15"));
+        assert!(is_icd10_without_dot("b15"));
         assert!(!is_icd10_without_dot("A99.9"));
         assert!(!is_icd10_without_dot("a99.9"));
         assert!(!is_icd10_without_dot("A999a"));
@@ -861,7 +862,7 @@ pub mod tests {
         assert!(!is_icd10_resemble("A9"));
         assert!(!is_icd10_resemble("a99"));
         assert!(!is_icd10_resemble("B12"));
-        assert!(!is_icd10_resemble("B15"));
+        assert!(is_icd10_resemble("B15"));
         assert!(is_icd10_resemble("A999"));
         assert!(is_icd10_resemble("A99.9"));
         assert!(is_icd10_resemble("B15.9"));

@@ -33,7 +33,7 @@ tracing-rfc-5424 = { workspace = true }
 tracing-subscriber = { workspace = true }
 
 [target.'cfg(all(target_arch = "x86_64", target_env = "musl"))'.dependencies]
-tikv-jemallocator = "0.7"
+tikv-jemallocator = "0.8"
 
 [target.'cfg(all(target_arch = "aarch64", target_env = "musl"))'.dependencies]
 mimalloc = "0.1"
