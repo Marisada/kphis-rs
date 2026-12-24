@@ -3,6 +3,11 @@
 > - Fix ICD-10 of `B15` to be searchable with code
 > - Update Bearer Token from PASETO V4 to V6 for post-quantum crytography (PQC)
 > - Remove "Discharge" title in one-day order for doctor and nurse to prevent misleading a title is an order
+> - *(Schema)* Add `draft` column to `ipt_focus_note` and `opd_er_focus_note` tables
+> - Add `draft` option to `Focus Note` and show complete-in-this-shift status in `ipd-search-patient-nurse` page
+> - `Focus Note` report show only *NOT* draft items
+> - Fix x-ray read checkbox not sync with data
+> - Fix referout pdf button always disabled
 
 ## 0.5.3 (2026-12-01)
 > - Fix `OnChange` + `OnKeyDown` event in the same input box to call the API twice

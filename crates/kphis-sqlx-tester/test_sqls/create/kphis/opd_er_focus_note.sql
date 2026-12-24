@@ -13,6 +13,7 @@ CREATE TABLE `kphis`.`opd_er_focus_note` (
 	`fcnote_date` DATE DEFAULT NULL,
 	`fcnote_time` TIME DEFAULT NULL,
 	`fcnote_patient_type` VARCHAR(2) DEFAULT NULL,
+	`draft` VARCHAR(1) DEFAULT NULL,
 	`create_user` VARCHAR(250) CHARACTER SET tis620 COLLATE 'tis620_thai_ci' DEFAULT NULL,
 	`create_datetime` DATETIME DEFAULT NULL,
 	`update_user` VARCHAR(250) CHARACTER SET tis620 COLLATE 'tis620_thai_ci' DEFAULT NULL,

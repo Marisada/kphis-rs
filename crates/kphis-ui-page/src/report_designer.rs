@@ -878,13 +878,7 @@ LIMIT 50;"#;
                                                             "system_templates", Some("เลือกรายงาน"), false,
                                                             temp_value.clone(),
                                                             Mutable::new(true),
-                                                            |d| d.class(class::FORM_CTRL_SM)
-                                                                .future(page.selected_system_template.signal_cloned().for_each(clone!(temp_value => move |opt| {
-                                                                    if let Some(template) = opt {
-                                                                        temp_value.set_neq(template.title().to_owned());
-                                                                    }
-                                                                    async {}
-                                                                }))),
+                                                            |d| d.class(class::FORM_CTRL_SM),
                                                             clone!(page, temp_value => move || {
                                                                 let report_opt = SystemReport::new(&temp_value.lock_ref());
                                                                 if let Some(report) = report_opt.as_ref() {

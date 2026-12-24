@@ -429,6 +429,7 @@ pub const FA_CHECK_CIRCLE_GREEN: [&str; 3] = ["fa-regular","fa-circle-check","te
 pub const FA_CHECK_CIRCLE_GOLD: [&str; 3] = ["fa-regular","fa-circle-check","text-warning"];
 pub const FA_CHECK_CIRCLE_RED: [&str; 3] = ["fa-regular","fa-circle-check","text-danger"];
 pub const FA_CHILD: [&str; 2] = ["fa-solid","fa-child"];
+pub const FA_CIRCLE_BLUE: [&str; 3] = ["fa-solid","fa-circle","text-primary"];
 pub const FA_CIRCLE_CYAN: [&str; 3] = ["fa-solid","fa-circle","text-info"];
 pub const FA_CIRCLE_GRAY: [&str; 3] = ["fa-solid","fa-circle","text-secondary"];
 pub const FA_CIRCLE_GREEN: [&str; 3] = ["fa-solid","fa-circle","text-success"];

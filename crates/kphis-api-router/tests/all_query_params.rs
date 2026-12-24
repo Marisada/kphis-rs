@@ -38,6 +38,7 @@ async fn api_all_query_params() {
 // NOTE: Empty AN in path argument will return 405, not hit check_an_can_execute()
 #[rustfmt::skip]
 async fn api_all_query_params_match(ep: EndPoint, server: &TestServer) {
+    println!("Test {:?}", &ep);
     match ep {
         EndPoint::AvatarOpdEr => {}
         EndPoint::AvatarIpd => {}

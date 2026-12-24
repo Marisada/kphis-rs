@@ -215,6 +215,7 @@ async fn update_focus_note(fcnote_id: u32, opd_er_order_master_id: u32, save: &F
         .bind(save.fcnote_date)
         .bind(save.fcnote_time)
         .bind(&save.fcnote_patient_type)
+        .bind(&save.draft)
         .bind(user)
         .bind(fcnote_id)
         .bind(save.version)
@@ -237,6 +238,7 @@ async fn insert_focus_note(opd_er_order_master_id: u32, save: &FocusNoteSave, us
         .bind(save.fcnote_date)
         .bind(save.fcnote_time)
         .bind(&save.fcnote_patient_type)
+        .bind(&save.draft)
         .bind(user)
         .bind(user)
         .execute(pool)
@@ -258,6 +260,7 @@ async fn insert_focus_note_only(opd_er_order_master_id: u32, only: &FocusNoteOnl
         .bind(only.fcnote_date)
         .bind(only.fcnote_time)
         .bind(&only.fcnote_patient_type)
+        .bind(&only.draft)
         .bind(&only.create_user)
         .bind(only.create_datetime)
         .bind(&only.update_user)
@@ -465,6 +468,10 @@ mod tests {
         assert_eq!(found_null_list_id.len(), 1);
         let found_note_id = get_focus_note(1,&FocusNoteParams {fcnote_id: Some(1),..Default::default()},&tester.db_pool,&tester.hosxp,&tester.kphis,&tester.kphis_extra).await.unwrap();
         assert_eq!(found_note_id.len(), 1);
+        let found_draft = get_focus_note(1,&FocusNoteParams {draft: Some(true),..Default::default()},&tester.db_pool,&tester.hosxp,&tester.kphis,&tester.kphis_extra).await.unwrap();
+        assert_eq!(found_draft.len(), 1);
+        let found_not_draft = get_focus_note(1,&FocusNoteParams {draft: Some(false),..Default::default()},&tester.db_pool,&tester.hosxp,&tester.kphis,&tester.kphis_extra).await.unwrap();
+        assert_eq!(found_not_draft.len(), 2);
         let not_found = get_focus_note(999,&FocusNoteParams {fcnote_id: Some(1),..Default::default()},&tester.db_pool,&tester.hosxp,&tester.kphis,&tester.kphis_extra).await.unwrap();
         assert!(not_found.is_empty());
     }

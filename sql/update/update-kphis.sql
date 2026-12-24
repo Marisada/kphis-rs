@@ -311,10 +311,14 @@ ALTER TABLE `opd_er_order_progress_note`
 	ADD COLUMN IF NOT EXISTS `pre_order_progress_note_time` TIME DEFAULT NULL AFTER `pre_order_progress_note_date`;
 -- Add progress_note_item_detail_2 to opd_er_order_progress_note_item
 ALTER TABLE `opd_er_order_progress_note_item` ADD COLUMN IF NOT EXISTS `progress_note_item_detail_2` TEXT DEFAULT NULL AFTER `progress_note_item_detail`;
--- Change size of fcnote_patient_type to 2 (IPD)
-ALTER TABLE `ipd_focus_note` MODIFY COLUMN `fcnote_patient_type` VARCHAR(2) DEFAULT NULL;
--- Change size of fcnote_patient_type to 2 (OPD-ER)
-ALTER TABLE `opd_er_focus_note` MODIFY COLUMN `fcnote_patient_type` VARCHAR(2) DEFAULT NULL;
+-- Change size of fcnote_patient_type to 2, add draft (IPD)
+ALTER TABLE `ipd_focus_note`
+	MODIFY COLUMN `fcnote_patient_type` VARCHAR(2) DEFAULT NULL,
+	ADD COLUMN IF NOT EXISTS `draft` VARCHAR(1) DEFAULT NULL AFTER `fcnote_patient_type`;
+-- Change size of fcnote_patient_type to 2, add draft (OPD-ER)
+ALTER TABLE `opd_er_focus_note`
+	MODIFY COLUMN `fcnote_patient_type` VARCHAR(2) DEFAULT NULL,
+	ADD COLUMN IF NOT EXISTS `draft` VARCHAR(1) DEFAULT NULL AFTER `fcnote_patient_type`;
 -- Add coder to ipd_summary_2
 ALTER TABLE `ipd_summary_2`
 	MODIFY COLUMN `hospital_refer` varchar(9) CHARACTER SET tis620 COLLATE 'tis620_thai_ci' NULL DEFAULT NULL AFTER `discharge_type`,

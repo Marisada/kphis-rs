@@ -17,16 +17,19 @@
   }).flatten().filter(s => s != none).join()
 }
 #let split_line(c,b) = if c == none {none} else {
-  list(..c.replace("\n","").split("- ").filter(r => r != "").map(r => if b {square_bracket_to_span(r)} else [#r]))
+  list(..c.split("- ").filter(r => r != "").map(r => r.trim("\n")).map(r => if b {square_bracket_to_span(r)} else [#r]))
 }
 // PREPARED VARIABLES
-#let rows = note.map(n => {
-  let aie = [#if n.general_symptoms != none [#square_bracket_to_span(n.general_symptoms)#linebreak()]
-    A : #explode_imgs(5,true,n.a_imgs)#split_line(n.assessment, true)
-    I : #cap_pipe(n.intvts, true)#if n.intvt_text != none [#v(-7pt)#split_line(n.intvt_text, true)]
-    #cap_pipe(n.dlcs, false)#if n.dlc_text != none [#v(-7pt)#split_line(n.dlc_text, false)]
-    E : #explode_imgs(5,true,n.e_imgs)#square_bracket_to_span(n.evalution)
-    #if n.other != none [#linebreak()#square_bracket_to_span(n.other)]]
+#let rows = note.filter(n => n.draft != "Y").map(n => {
+  let aie = [#if n.general_symptoms != none [#square_bracket_to_span(n.general_symptoms)#linebreak()#v(-5pt)]
+    *Assessment*\
+    #explode_imgs(5,true,n.a_imgs)#square_bracket_to_span(n.assessment)#v(-5pt)
+    *Intervention*\
+    #cap_pipe(n.intvts, true)#if n.intvt_text != none [#v(-7pt)#split_line(n.intvt_text, true)]
+    #cap_pipe(n.dlcs, false)#if n.dlc_text != none [#v(-7pt)#split_line(n.dlc_text, false)]#v(-5pt)
+    *Evaluation*\
+    #explode_imgs(5,true,n.e_imgs)#square_bracket_to_span(n.evalution)
+    #if n.other != none [#linebreak()#v(-5pt)*หมายเหตุ: *#square_bracket_to_span(n.other)]]
   (align(center,[#date_th(n.fcnote_date)#linebreak()#time_th(n.fcnote_time)]),
   align(center,[#n.fcnote_patient_type]),[#n.focus_name #n.focus_text],aie,
   align(center,[#n.user_name#linebreak()#n.entryposition #n.licenseno]))
@@ -39,6 +42,6 @@
   foreground: watermark(77pt),
 )
 #table(columns:(60pt,42pt,3fr,5fr,120pt),stroke:.5pt,
-  table.header(table_h[วัน เดือน ปี#linebreak()เวลา],table_h[ประเภท#linebreak()ผู้ป่วย],table_h[Focus],table_h[บันทึกความก้าวหน้าทางการพยาบาล#linebreak()A:Assessment, I:Intervention, E:Evaluation],table_h[ผู้บันทึก#linebreak()ตำแหน่ง]),
+  table.header(table_h[วัน เดือน ปี#linebreak()เวลา],table_h[ประเภท#linebreak()ผู้ป่วย],table_h[Focus],table_h[บันทึกความก้าวหน้าทางการพยาบาล#linebreak()Assessment, Intervention, Evaluation],table_h[ผู้บันทึก#linebreak()ตำแหน่ง]),
   ..rows
 )
