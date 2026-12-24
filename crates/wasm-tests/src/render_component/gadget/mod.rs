@@ -97,9 +97,10 @@ async fn test_pdf_button_cpn() {
     replace_body(html!("div", {.children(doms)})).await;
 }
 
-#[wasm_bindgen_test]
-async fn test_xray_viewer_cpn() {
-    let cpn = kphis_ui_component::gadget::xray_viewer::XrayViewer::new(Mutable::new(Some(kphis_model::pacs::PacsImageData::demo())));
-    let dom = kphis_ui_component::gadget::xray_viewer::XrayViewer::render("1", cpn);
-    replace_body(dom).await;
-}
+// // Require Zoomist to run
+// #[wasm_bindgen_test]
+// async fn test_xray_viewer_cpn() {
+//     let cpn = kphis_ui_component::gadget::xray_viewer::XrayViewer::new(Mutable::new(Some(kphis_model::pacs::PacsImageData::demo())));
+//     let dom = kphis_ui_component::gadget::xray_viewer::XrayViewer::render("1", cpn);
+//     replace_body(dom).await;
+// }
