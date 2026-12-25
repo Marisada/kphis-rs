@@ -1783,6 +1783,24 @@ async fn api_all_match(ep: EndPoint, server: &TestServer, status_code: StatusCod
                 .json(&user::config::UserConfigCommand::demo_clear2fa(String::from("user")))
                 .await.status_code(), status_code);
         }
+        EndPoint::UserNote => {
+            // user::note::get_user_note,
+            // GET /api/user-note
+            assert_eq!(server
+                .get(&EndPoint::UserNote.base())
+                .await.status_code(), status_code);
+            // user::note::post_user_note
+            // POST /api/user-note
+            assert_eq!(server
+                .post(&EndPoint::UserNote.base())
+                .json(&user::note::UserNoteSave::demo())
+                .await.status_code(), status_code);
+            // user::note::delete_user_note,
+            // DELETE /api/user-note
+            assert_eq!(server
+                .delete(&[EndPoint::UserNote.base(), user::note::UserNoteParams{user_note_id: Some(1), ..Default::default()}.query_string()].concat())
+                .await.status_code(), status_code);
+        }
         EndPoint::UserRolePrelude => {
             // user::role::get_user_role_prelude,
             // GET /api/user-role/prelude

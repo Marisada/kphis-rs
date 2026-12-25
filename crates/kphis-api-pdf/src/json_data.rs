@@ -1187,7 +1187,7 @@ pub async fn get_json_inner(endpoint: &EndPoint, paths: &[&str], params: &[(Stri
             }
         }
         EndPoint::Sse | EndPoint::SseGroup | EndPoint::SseMessage => Err(forbidden),
-        EndPoint::User | EndPoint::UserConfig => Err(forbidden),
+        EndPoint::User | EndPoint::UserConfig| EndPoint::UserNote => Err(forbidden),
         EndPoint::UserRolePrelude => kphis_api_query::user::role::get_user_role_prelude(&app.db_pool, &app.hosxp(), &app.kphis()).await.map(|s| serde_json::json!(s).to_string()),
         EndPoint::UserRoleRole => {
             if let Some(query) = kphis_model::user::role::UserRoleParams::from_tuples(params) {

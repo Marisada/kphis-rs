@@ -966,6 +966,11 @@ fn test_handler_fetch_match(endpoint: EndPoint) {
             check_payload_rj(kphis_api_handler::user::config::post_user_config, user::config::UserConfigResponse::call_api_post);
             check_payload_rj(kphis_api_handler::user::config::patch_user_config, user::config::UserConfigCommand::call_api_patch);
         }
+        EndPoint::UserNote => {
+            check_q_rj(kphis_api_handler::user::note::get_user_note, user::note::UserNote::call_api_get);
+            check_payload_rj(kphis_api_handler::user::note::post_user_note, user::note::UserNoteSave::call_api_post);
+            check_q_rj(kphis_api_handler::user::note::delete_user_note, user::note::UserNoteSave::call_api_delete);
+        }
         EndPoint::UserRolePrelude => {
             check_rj(kphis_api_handler::user::role::get_user_role_prelude, user::role::UserRoleOptions::call_api_get);
         }

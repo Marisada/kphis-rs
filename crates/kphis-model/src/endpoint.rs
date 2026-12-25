@@ -486,6 +486,9 @@ pub enum EndPoint {
     #[strum(to_string = "/user-config")]
     UserConfig,
 
+    #[strum(to_string = "/user-note")]
+    UserNote,
+
     #[strum(to_string = "/user-role/prelude")]
     UserRolePrelude,
 
@@ -1076,6 +1079,7 @@ impl EndPoint {
                 Method::PATCH => permissions.contains(&Permission::SystemAcRoleUserEdit),
                 _ => false,
             },
+            Self::UserNote => matches!(*method, Method::GET | Method::POST | Method::DELETE),
             Self::UserRolePrelude => match *method {
                 Method::GET => permissions.contains(&Permission::SystemAcRoleView),
                 _ => false,

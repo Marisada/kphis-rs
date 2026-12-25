@@ -1220,6 +1220,14 @@ async fn api_all_query_params_match(ep: EndPoint, server: &TestServer) {
         EndPoint::SseMessage => {}
         EndPoint::User => {}
         EndPoint::UserConfig => {}
+        EndPoint::UserNote => {
+            // check query params: user_note_id is Some
+            // user::note::delete_user_note,
+            // DELETE /api/user-note
+            assert_eq!(server
+                .delete(&EndPoint::UserNote.base())
+                .await.status_code(), StatusCode::BAD_REQUEST);
+        }
         EndPoint::UserRolePrelude => {}
         EndPoint::UserRoleRole => {}
         EndPoint::UserRoleUser => {}
