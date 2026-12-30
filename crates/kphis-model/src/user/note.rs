@@ -13,10 +13,11 @@ use crate::{
 
 #[derive(Clone, Default, Deserialize, IntoParams)]
 pub struct UserNoteParams {
+    /// for delete only
     pub user_note_id: Option<u32>,
-    // comma separated
+    /// comma separated
     pub tag_ids: Option<String>,
-    // 'Y', 'N'
+    /// 'Y', 'N'
     pub shared: Option<String>,
 }
 
@@ -55,10 +56,8 @@ pub struct UserNote {
     pub user_note_detail: Option<String>,
     #[Demo(value = r#"Some(String::from("Y"))"#)]
     pub shared: Option<String>,
-    #[Demo(value = r#"String::from("user")"#)]
-    pub loginname: String,
-    #[Demo(value = r#"Some(String::from("1^tag1|2^tag2"))"#)]
-    pub tags: Option<String>,
+    #[Demo(value = r#"vec![UserNoteTag::demo()]"#)]
+    pub tags: Vec<UserNoteTag>,
 }
 
 impl UserNote {
@@ -78,14 +77,25 @@ impl UserNote {
     }
 }
 
+#[derive(Debug, Demo, Serialize, Deserialize, ToSchema)]
+#[schema(example = json!(UserNoteTag::demo()))]
+pub struct UserNoteTag {
+    #[Demo(value = "1")]
+    pub user_note_tag_id: u32,
+    #[Demo(value = r#"String::from("Tag")"#)]
+    pub user_note_tag: String,
+}
 
 #[derive(Debug, Demo, Serialize, Deserialize, ToSchema)]
 #[schema(example = json!(UserNoteSave::demo()))]
 pub struct UserNoteSave {
+    #[Demo(value = "Some(1)")]
+    pub user_note_id: Option<u32>,
     #[Demo(value = r#"Some(String::from("Note Detail"))"#)]
     pub user_note_detail: Option<String>,
     #[Demo(value = r#"Some(String::from("Y"))"#)]
     pub shared: Option<String>,
+    /// separate by '|'
     #[Demo(value = r#"Some(String::from("tag1|tag2"))"#)]
     pub tags: Option<String>,
 }

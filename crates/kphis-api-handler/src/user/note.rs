@@ -1,7 +1,7 @@
 use axum::{extract::Query, Json};
 
 use kphis_api_core::{open_api::{DocOne, DocVec, DocVecU32}, state::RequestState};
-// use kphis_api_query::user::note;
+use kphis_api_query::user::note;
 use kphis_model::{
     fetch::ExecuteResponse,
     user::note::{UserNote, UserNoteSave, UserNoteParams},
@@ -20,9 +20,7 @@ use kphis_util::error::AppError;
 pub async fn get_user_note(Query(params): Query<UserNoteParams>, ctx: RequestState) -> Result<Json<Vec<UserNote>>, AppError> {
     ctx.authorize(false).await?;
 
-    // let response = consult::get_ipd_consult_list(params, ctx.api_state.hosxp_hn_len(), ctx.api_state.hosxp_an_len(), &ctx.api_state.db_pool, &ctx.api_state.hosxp(), &ctx.api_state.kphis()).await?;
-    // TODO
-    let response = Vec::new();
+    let response = note::get_user_note(&params, &ctx.user_state.user.loginname, &ctx.api_state.db_pool, &ctx.api_state.kphis_extra()).await?;
 
     Ok(Json(response))
 }
@@ -58,12 +56,11 @@ pub async fn post_user_note(ctx: RequestState, Json(payload): Json<UserNoteSave>
 pub async fn delete_user_note(Query(params): Query<UserNoteParams>, ctx: RequestState) -> Result<Json<ExecuteResponse>, AppError> {
     ctx.authorize(false).await?;
 
-    // let response = match payload {
-    //     UserConfigCommand::Clear2fa(target_loginname) => config::remove_totp(&target_loginname, &ctx.user_state.user.loginname, &ctx.api_state.db_pool, &ctx.api_state.kphis_extra()).await?,
-    //     UserConfigCommand::ClearFailed(target_loginname) => config::clear_failed(&target_loginname, &ctx.user_state.user.loginname, &ctx.api_state.db_pool, &ctx.api_state.kphis_extra()).await?,
-    // };
-    // TODO
-    let response = ExecuteResponse::default();
+    if let Some(user_note_id) = params.user_note_id {
+        let response = note::delete_user_note(user_note_id, &ctx.user_state.user.loginname, &ctx.api_state.db_pool, &ctx.api_state.kphis_extra()).await?;
 
-    Ok(Json(response))
+        Ok(Json(response))
+    } else {
+        Err(AppError::app_400("Delete UserNote"))
+    }
 }

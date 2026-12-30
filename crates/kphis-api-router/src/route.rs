@@ -462,6 +462,10 @@ pub fn api_router(state: ApiState) -> Router {
         .route(&EndPoint::UserConfig,
             post(kphis_api_handler::user::config::post_user_config)
             .patch(kphis_api_handler::user::config::patch_user_config))
+        .route(&EndPoint::UserNote,
+            get(kphis_api_handler::user::note::get_user_note)
+            .post(kphis_api_handler::user::note::post_user_note)
+            .delete(kphis_api_handler::user::note::delete_user_note))
         .route(&EndPoint::XrayReportHn,
             get(kphis_api_handler::xray::get_xray_report))
         .route(&EndPoint::XrayReadId,

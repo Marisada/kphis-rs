@@ -1,4 +1,4 @@
-use crate::{TABLE_CREATE_COLUMNS, TABLE_CREATE_PREPARED};
+use crate::{TABLE_CREATE_COLUMNS, TABLE_CREATE_PREPARED, TABLE_UPDATE_SET};
 
 // INSERT INTO kphis_extra.user_config (loginname,theme,wide_screen,totp,create_user,create_datetime,update_user,update_datetime,version) VALUES
 //   (?,?,?,?,?,NOW(),?,NOW(),1)
@@ -54,7 +54,7 @@ pub fn update_totp_done(kphis_extra: &str) -> String {
 /// update_user, target_loginname
 pub fn remove_totp(kphis_extra: &str) -> String {
     [
-        "UPDATE ",kphis_extra,".user_config SET totp=NULL,ts=NULL,totp_done=NULL,update_user=?,update_datetime=NOW(),version=(version+1) WHERE loginname=?;"
+        "UPDATE ",kphis_extra,".user_config SET totp=NULL,ts=NULL,totp_done=NULL",TABLE_UPDATE_SET," WHERE loginname=?;"
     ].concat()
 }
 
@@ -62,6 +62,6 @@ pub fn remove_totp(kphis_extra: &str) -> String {
 /// update_user, target_loginname
 pub fn clear_failed(kphis_extra: &str) -> String {
     [
-        "UPDATE ",kphis_extra,".user_config SET failed=NULL,update_user=?,update_datetime=NOW(),version=(version+1) WHERE loginname=?;"
+        "UPDATE ",kphis_extra,".user_config SET failed=NULL",TABLE_UPDATE_SET," WHERE loginname=?;"
     ].concat()
 }

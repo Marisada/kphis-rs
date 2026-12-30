@@ -1,6 +1,6 @@
 CREATE TABLE `kphis_extra`.`user_note` (
 	`user_note_id` INT(11) UNSIGNED NOT NULL AUTO_INCREMENT,
-	`note_detail` TEXT DEFAULT NULL,
+	`user_note_detail` TEXT DEFAULT NULL,
 	`loginname` VARCHAR(250) COLLATE 'tis620_thai_ci' NOT NULL,
     `shared` VARCHAR(1) DEFAULT NULL,
 	`create_user` VARCHAR(250) COLLATE 'tis620_thai_ci' NOT NULL,
