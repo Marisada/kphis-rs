@@ -13,6 +13,7 @@ use kphis_model::{
     pacs::{PacsImageData, PacsParams},
 };
 
+use kphis_ui_app::App;
 use kphis_ui_core::{binding::Zoomist, class, mixins};
 use kphis_util::util::str_some;
 
@@ -39,7 +40,7 @@ impl XrayViewer {
         })
     }
 
-    pub fn render(cpn_id: &'static str, page: Rc<Self>) -> Dom {
+    pub fn render(cpn_id: &'static str, page: Rc<Self>, app: Rc<App>) -> Dom {
         html!("div", {
             .class("xray-viewer")
             .children([
@@ -135,7 +136,7 @@ impl XrayViewer {
                 html!("div", {
                     .attr("id", &["pacs-image-", cpn_id].concat())
                     .class("zoomist-container")
-                    .style("z-index", "1082")
+                    .style_signal("z-index", app.showing_modal_backdrop.signal().map(|show| if show {"82"} else {"1082"}))
                     // .style("height", "calc(100% - 50px)")
                     .future(page.selected_image.signal_cloned().map(|opt| opt.is_some()).dedupe().for_each(clone!(page => move |is_selected| {
                         if is_selected {

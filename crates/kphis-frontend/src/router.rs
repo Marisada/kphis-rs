@@ -112,6 +112,7 @@ async fn render_inner(route: Route, app: Rc<App>) -> Dom {
             html!("main", {
                 .apply_if(!is_fixed_height, |dom| dom.style("padding-bottom","88px"))
                 .children([
+                    // watermark
                     html!("div", {
                         .style("pointer-events", "none")
                         .style("position", "fixed")

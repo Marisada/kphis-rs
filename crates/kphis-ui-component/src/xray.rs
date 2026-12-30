@@ -338,7 +338,7 @@ impl XrayCpn {
                             html!("div", {
                                 .class("col")
                                 .style("min-width","500px")
-                                .child(XrayViewer::render(cpn_id, XrayViewer::new(page.selected_image_data.clone())))
+                                .child(XrayViewer::render(cpn_id, XrayViewer::new(page.selected_image_data.clone()), app.clone()))
                             }),
                         ])
                     }))

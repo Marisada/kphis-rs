@@ -99,7 +99,8 @@ async fn test_pdf_button_cpn() {
 
 #[wasm_bindgen_test]
 async fn test_xray_viewer_cpn() {
+    let app = new_app();
     let cpn = kphis_ui_component::gadget::xray_viewer::XrayViewer::new(Mutable::new(Some(kphis_model::pacs::PacsImageData::demo())));
-    let dom = kphis_ui_component::gadget::xray_viewer::XrayViewer::render("1", cpn);
+    let dom = kphis_ui_component::gadget::xray_viewer::XrayViewer::render("1", cpn, app);
     replace_body(dom).await;
 }

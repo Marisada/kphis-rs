@@ -119,7 +119,7 @@ async fn test_antibiogram_dropdown() {
     let dom = kphis_ui_core::doms::antibiogram_dropdown(&[Rc::new(kphis_model::antibiogram::Antibiograms {
         label: String::from("/"),
         url: String::from("ATB"),
-    })]);
+    })], Mutable::new(false));
     replace_body(dom).await;
 }
 
