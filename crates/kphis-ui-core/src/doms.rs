@@ -358,7 +358,7 @@ where
 // DOM //
 //=====//
 
-pub fn antibiogram_dropdown(antibiograms: &[Rc<Antibiograms>]) -> Dom {
+pub fn antibiogram_dropdown(antibiograms: &[Rc<Antibiograms>], showing_modal_backdrop: Mutable<bool>) -> Dom {
     let dropdown_opened = Mutable::new(false);
     html!("li", {
         .class(class::NAV_ITEM_DROP_PY)
@@ -380,6 +380,7 @@ pub fn antibiogram_dropdown(antibiograms: &[Rc<Antibiograms>]) -> Dom {
             html!("div", {
                 .class(class::DROP_MENU_END)
                 .class_signal("show", dropdown_opened.signal())
+                .style_signal("z-index", showing_modal_backdrop.signal().map(|show| if show {"1000"} else {"1083"}))
                 .attr("aria-labelledby", "antibiogram-menu")
                 // needed by "dropdown-menu-end" class
                 .attr("data-bs-popper","static")

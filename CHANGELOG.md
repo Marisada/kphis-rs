@@ -1,4 +1,4 @@
-## 0.5.x (2026-12-24)
+## 0.5.x (2026-12-31)
 > - Fix order-add button to insert text at cursor position (+ add test)
 > - Fix ICD-10 of `B15` to be searchable with code
 > - Update Bearer Token from PASETO V4 to V6 for post-quantum crytography (PQC)
@@ -8,6 +8,7 @@
 > - `Focus Note` report show only *NOT* draft items
 > - Fix x-ray read checkbox not sync with data
 > - Fix referout pdf button always disabled
+> - Add display watermark
 
 ## 0.5.3 (2026-12-01)
 > - Fix `OnChange` + `OnKeyDown` event in the same input box to call the API twice

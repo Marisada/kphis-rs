@@ -772,7 +772,7 @@ impl IpdAdmissionNoteDrPage {
                             page.inpatient_last_date.set_neq(response.old_regdatetime.map(|dt| dt.js_string()).unwrap_or_default());
                             if old_regdatetime.is_some() {
                                 page.inpatient_history.set_neq(String::from("เคย"));
-                                page.inpatient_location.set_neq(app.app_status.lock_ref().as_ref().map(|status| status.hospital_name.clone()).unwrap_or_default());
+                                page.inpatient_location.set_neq(app.hospital_name().unwrap_or_default());
                             }
                         }
 
@@ -7392,7 +7392,7 @@ impl IpdAdmissionNoteDrPage {
                                     if route.has_permission(app.state()) {
                                         if app.confirm(&[
                                             "เนื่องจากมีการบันทึกข้อมูลโรคประจำตัวที่มีสถานพยาบาลที่รักษาเป็น",
-                                            &app.app_status.lock_ref().as_ref().map(|status| status.hospital_name.clone()).unwrap_or_default(),
+                                            &app.hospital_name().unwrap_or_default(),
                                             " ท่านต้องการบันทึก Med Reconciliation ด้วยหรือไม่ ?"
                                         ].concat()).await {
                                             route.hard_redirect();
@@ -7749,7 +7749,7 @@ impl DiseaseDetail {
                                 .text("รักษาที่นี่")
                                 .event(clone!(app, page, dd => move |_:events::Click| {
                                     if let Some(item) = page.disease_details.lock_ref().iter().find(|raw| raw.id == dd.id) {
-                                        item.hospital.set_neq(app.app_status.lock_ref().as_ref().map(|aps| aps.hospital_name.clone()).unwrap_or_default());
+                                        item.hospital.set_neq(app.hospital_name().unwrap_or_default());
                                         page.is_set_this_hospital.set_neq(true);
                                     }
                                 }))

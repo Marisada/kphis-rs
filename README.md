@@ -502,6 +502,10 @@ We use cron-job to make sure HOSxP triggers always exists (HOSxP will clear trig
     - We use `cache-control: no-store` response header for all response to prevent storing response in browser's disk cache
     - `Clear Caches and Reload` button will clear `Cache Storage`, `/volume/app_asset.bin` and call `location.reload(true)` in browser
 
+### Watermark
+- Edit screen watermark at `crates/kphis-frontend/src/router.rs::router_inner()` and `crates/kphis-model/src/app.rs::AppState::watermark_image_url()`
+- Edit PDF watermark at `volume/pwa/templates/utils.typ::watermark()`, `crates/kphis-api-core/src/pdf/runtime.rs::SystemWorld::compile()` and `crates/kphis-typst-worker/src/runtime.rs::SystemWorld::complie()`
+
 ### SSE message
 - 4 message type:
     1. `private`: send to single user
@@ -977,10 +981,13 @@ git pull wsl some-branch
 ### z-index
 - local: 3
 - sticky: 8
-- global bootstrap modal-backdrop: 1050
-- local layer over bootstrap: 1077
+- bootstrap : dropdown-menu(modal backdrop ON(1000)/OFF(1083)), 1050(modal backdrop), 1055(modal), 1080(tooltip), 1090 (toast)
+- screen watermark: 1081
+- report preview modal: 1082
+- x-ray viewer: modal backdrop ON(82)/OFF(1082)
 - global prompt/confirm popup: 1088
 - global alert: 1099
+- viewer.js container: 2015
 
 ### Resources needed to update/edit manually
 - `bootstrap` sass [[bootstrap](https://github.com/twbs/bootstrap)]

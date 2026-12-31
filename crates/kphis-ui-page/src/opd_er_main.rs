@@ -1103,9 +1103,9 @@ impl OpdErMainPage {
                             None
                         }
                     })))
-                    .child_signal(page.antibiograms.signal_cloned().map(|antibiograms| {
-                        (!antibiograms.is_empty()).then(|| doms::antibiogram_dropdown(&antibiograms))
-                    }))
+                    .child_signal(page.antibiograms.signal_cloned().map(clone!(app => move |antibiograms| {
+                        (!antibiograms.is_empty()).then(|| doms::antibiogram_dropdown(&antibiograms, app.showing_modal_backdrop.clone()))
+                    })))
                 }),
                 html!("hr"),
                 html!("div", {

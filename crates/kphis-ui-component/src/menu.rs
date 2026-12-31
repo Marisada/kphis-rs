@@ -698,6 +698,7 @@ impl MenuCpn {
                             html!("div", {
                                 .class("dropdown-menu")
                                 .class_signal("show", menu.active_dropdown.signal_ref(|active| matches!(active, DropDowns::Doctor)))
+                                .style_signal("z-index", app.showing_modal_backdrop.signal().map(|show| if show {"1000"} else {"1083"}))
                                 .attr("aria-labelledby","drDropdownId")
                                 .apply_if(!ipd_doctor_children.is_empty(), |d| d
                                     .child(menu_header("IPD"))
@@ -748,6 +749,7 @@ impl MenuCpn {
                             html!("div", {
                                 .class("dropdown-menu")
                                 .class_signal("show", menu.active_dropdown.signal_ref(|active| matches!(active, DropDowns::Nurse)))
+                                .style_signal("z-index", app.showing_modal_backdrop.signal().map(|show| if show {"1000"} else {"1083"}))
                                 .attr("aria-labelledby","nurseDropdownId")
                                 .apply_if(!ipd_nurse_children.is_empty(), |d| d
                                     .child(menu_header("IPD"))
@@ -795,6 +797,7 @@ impl MenuCpn {
                             html!("div", {
                                 .class("dropdown-menu")
                                 .class_signal("show", menu.active_dropdown.signal_ref(|active| matches!(active, DropDowns::Pharmacist)))
+                                .style_signal("z-index", app.showing_modal_backdrop.signal().map(|show| if show {"1000"} else {"1083"}))
                                 .attr("aria-labelledby","pharmacyDropdownId")
                                 .apply(|d| {
                                     if let Some(child) = prescription_screen_child {
@@ -848,6 +851,7 @@ impl MenuCpn {
                             html!("div", {
                                 .class("dropdown-menu")
                                 .class_signal("show", menu.active_dropdown.signal_ref(|active| matches!(active, DropDowns::Other)))
+                                .style_signal("z-index", app.showing_modal_backdrop.signal().map(|show| if show {"1000"} else {"1083"}))
                                 .attr("aria-labelledby","otherDropdownId")
                                 .apply_if(!ipd_other_children.is_empty(), |d| d
                                     .child(menu_header("IPD"))
@@ -898,6 +902,7 @@ impl MenuCpn {
                             html!("div", {
                                 .class("dropdown-menu")
                                 .class_signal("show", menu.active_dropdown.signal_ref(|active| matches!(active, DropDowns::Setting)))
+                                .style_signal("z-index", app.showing_modal_backdrop.signal().map(|show| if show {"1000"} else {"1083"}))
                                 .attr("aria-labelledby","settingDropdownId")
                                 .children(setting_children)
                             })
@@ -961,6 +966,7 @@ impl MenuCpn {
                     html!("div", {
                         .class(class::DROP_MENU_END)
                         .class_signal("show", menu.active_dropdown.signal_ref(|active| matches!(active, DropDowns::Message)))
+                        .style_signal("z-index", app.showing_modal_backdrop.signal().map(|show| if show {"1000"} else {"1083"}))
                         .style("min-width","420px")
                         .attr("aria-labelledby","msgDropdownId")
                         // needed by "dropdown-menu-end" class
@@ -1624,6 +1630,7 @@ impl MenuCpn {
                             html!("div", {
                                 .class(class::DROP_MENU_END)
                                 .class_signal("show", menu.active_dropdown.signal_ref(|active| matches!(active, DropDowns::User)))
+                                .style_signal("z-index", app.showing_modal_backdrop.signal().map(|show| if show {"1000"} else {"1083"}))
                                 .style("min-width","300px")
                                 .attr("aria-labelledby","userDropdownId")
                                 // needed by "dropdown-menu-end" class

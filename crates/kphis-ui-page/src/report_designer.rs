@@ -516,6 +516,7 @@ LIMIT 50;"#;
                     let bytes = app.typst_worker().await.svg(
                         template,
                         data,
+                        app.hospital_name().unwrap_or_default(),
                         app.user_name().unwrap_or(String::from("ไม่ระบุผู้ใช้งาน")),
                         app.token().unwrap_or_default(),
                     ).await;
@@ -546,8 +547,6 @@ LIMIT 50;"#;
     fn render_pdf(page: Rc<Self>, app: Rc<App>) {
         let template = page.typst_text.get_cloned();
         let data = page.json_text.get_cloned();
-        let author = app.app_status.lock_ref().as_ref().map(|status| status.hospital_name.clone()).unwrap_or_default();
-        let user = app.user.lock_ref().as_ref().map(|user| user.user.name.get_cloned()).unwrap_or_default();
         let ids_lock = page.ids.lock_ref();
         let (file_name, title) = match page.designer_mode.get_cloned() {
             DesignerMode::Custom => page.selected_custom_template.lock_ref().as_ref().map(|selected| (selected.download_file_name(&ids_lock), selected.title_with_ids(&ids_lock))),
@@ -559,7 +558,7 @@ LIMIT 50;"#;
         app.async_load(
             true,
             clone!(app => async move {
-                let bytes = app.typst_worker().await.pdf(template, data, title, author, user, app.token().unwrap_or_default()).await;
+                let bytes = app.typst_worker().await.pdf(template, data, title, app.hospital_name().unwrap_or_default(), app.user_name().unwrap_or(String::from("ไม่ระบุผู้ใช้งาน")), app.token().unwrap_or_default()).await;
                 if !bytes.is_empty() {
                     app.open_file_with_mime(&bytes, &file_name, "application/pdf");
                 }

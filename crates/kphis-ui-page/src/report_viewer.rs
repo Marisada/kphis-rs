@@ -168,7 +168,7 @@ impl ReportViewerPage {
                     match TypstRaw::call_api_get(template.template_name(), template.report_type(), &ids, app.state()).await {
                         Ok(response) => {
                             page.data_json.set(response.data_json.clone());
-                            let bytes = app.typst_worker().await.svg(response.typ, response.data_json, app.user_name().unwrap_or(String::from("ไม่ระบุผู้ใช้งาน")), app.token().unwrap_or_default()).await;
+                            let bytes = app.typst_worker().await.svg(response.typ, response.data_json, app.hospital_name().unwrap_or_default(), app.user_name().unwrap_or(String::from("ไม่ระบุผู้ใช้งาน")), app.token().unwrap_or_default()).await;
                             let reports = if bytes.is_empty() {
                                 vec![TypstSvg::default()]
                             } else {
@@ -239,8 +239,6 @@ impl ReportViewerPage {
     }
 
     fn load_and_render_pdf(page: Rc<Self>, app: Rc<App>) {
-        let author = app.app_status.lock_ref().as_ref().map(|status| status.hospital_name.clone()).unwrap_or_default();
-        let user = app.user.lock_ref().as_ref().map(|user| user.user.name.get_cloned()).unwrap_or_default();
         if let Some(parts) = page.prepare_report_parts(app.state()) {
             app.async_load(
                 true,
@@ -253,8 +251,8 @@ impl ReportViewerPage {
                                 response.typ,
                                 response.data_json,
                                 parts.title,
-                                author,
-                                user,
+                                app.hospital_name().unwrap_or_default(),
+                                app.user_name().unwrap_or(String::from("ไม่ระบุผู้ใช้งาน")),
                                 app.token().unwrap_or_default(),
                             ).await;
                             if !bytes.is_empty() {

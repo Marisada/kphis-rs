@@ -83,6 +83,8 @@ pub struct App {
     pub sse_ready_state: Mutable<u8>,
     /// messages wait for sending
     pub messages: MutableVec<SsePostMessage>,
+    /// use to set z-index of some element
+    pub showing_modal_backdrop: Mutable<bool>,
 }
 
 impl App {
@@ -96,6 +98,7 @@ impl App {
             visible: Mutable::new(true),
             sse_ready_state: Mutable::new(3),
             messages: MutableVec::new(),
+            showing_modal_backdrop: Mutable::new(false),
         })
     }
 
@@ -168,6 +171,7 @@ impl App {
                 let style = body.style();
                 style.set_property("overflow", "hidden").unwrap();
                 // style.set_property("padding-right", "15px").unwrap();
+                self.showing_modal_backdrop.set(true);
             }
         });
     }
@@ -192,6 +196,7 @@ impl App {
                 let style = body.style();
                 style.remove_property("overflow").unwrap();
                 style.remove_property("padding-right").unwrap();
+                self.showing_modal_backdrop.set(false);
             }
         });
     }
