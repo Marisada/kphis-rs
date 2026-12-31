@@ -2407,7 +2407,7 @@ impl OrderCpn {
                         let mut children = Vec::new();
                         order.order_item_types.iter().for_each(|order_item_type| {
                             // show order item type name
-                            if ["pharmacist","other"].contains(&flags.view_by.as_str()) || (flags.is_doctor && is_oneday && matches!(order_item_type.order_item_type, OrderTypeName::HomeMedication | OrderTypeName::Discharge)) {
+                            if ["pharmacist","other"].contains(&flags.view_by.as_str()) || matches!(order_item_type.order_item_type, OrderTypeName::HomeMedication) {
                                 children.push(html!("div", {
                                     .class("fw-bold")
                                     .text(order_item_type.order_item_type.string())
@@ -2439,6 +2439,7 @@ impl OrderCpn {
                             .text(&[date_th(&order.order_date), time_hm(&order.order_time)].join(" "))
                         })
                     ])
+                    .apply_if(!flags.is_confirm, |dom| dom.child(html!("span", {.text(" (รอยืนยัน)")})))
                 }),
                 // Order As - signer
                 html!("div", {
@@ -4483,6 +4484,7 @@ pub struct InsertTextAreaButton {
     pub word_type: String,
     pub separator: String,
     pub word: String,
+    // as String::chars().count()
     pub minus_from_end: u32,
     pub id: Option<String>,
 }
@@ -4559,70 +4561,74 @@ impl InsertTextAreaButton {
         changed_mutable.set_neq(true);
     }
 
-    fn action(button: Rc<Self>, textareas: MutableVec<Rc<OrderItemMutable>>, focus_id_mutable: Mutable<Option<u32>>, app: Rc<App>) {
-        let mut texts = textareas.lock_mut();
-        let texts_len = texts.len();
-        let (pos, id) = if button.is_new || texts.is_empty() {
+    fn action(button: Rc<Self>, order_items: MutableVec<Rc<OrderItemMutable>>, focus_id_mutable: Mutable<Option<u32>>, app: Rc<App>) {
+        let order_item_len = order_items.lock_ref().len();
+        // get (position, id) of focused textareas
+        let (pos, id) = if button.is_new || order_item_len == 0 {
+            // create a new one when empty
             let item = OrderItemMutable::new(&button.word_type, None);
             let item_id = item.id;
-            texts.push_cloned(item);
+            order_items.lock_mut().push_cloned(item);
             focus_id_mutable.set_neq(Some(item_id));
-            (texts_len, item_id)
+            (order_item_len, item_id)
         } else {
-            match focus_id_mutable.get().and_then(|focus| texts.iter().position(|item| item.id == focus)) {
-                Some(pos) => (pos, texts[pos].id),
+            let order_items_ref = order_items.lock_ref();
+            match focus_id_mutable.get().and_then(|focus| order_items_ref.iter().position(|item| item.id == focus)) {
+                Some(pos) => {
+                    // use focused position
+                    (pos, order_items_ref[pos].id)
+                }
                 None => {
-                    let pos = texts.len() - 1;
-                    focus_id_mutable.set_neq(Some(texts[pos].id));
-                    (pos, texts[pos].id)
+                    // use last item
+                    let pos = order_item_len - 1;
+                    focus_id_mutable.set_neq(Some(order_items_ref[pos].id));
+                    (pos, order_items_ref[pos].id)
                 }
             }
         };
 
         let update = Timeout::new(
             0,
-            clone!(textareas => move || {
-                let texts = textareas.lock_mut();
-                let detail = texts[pos].order_item_detail.get_cloned();
-
-                let detail_char_count = detail.chars().count();
-                let word_char_count = button.word.chars().count();
-                let separator_char_count = button.separator.chars().count();
-
+            clone!(order_items => move || {
                 if let Some(textarea) = app.get_id(&["textarea-", &id.to_string()].concat()).and_then(|elm| {
                     elm.dyn_into::<HtmlTextAreaElement>().ok()
                 }) {
+                    let order_items_ref = order_items.lock_ref();
+                    let detail = order_items_ref[pos].order_item_detail.get_cloned();
                     let text_pos = textarea.selection_start().ok().unwrap_or_default().unwrap_or_default() as usize;
-                    let inserted_len;
-                    if detail.is_empty() {
-                        texts[pos].order_item_detail.set(button.word.clone());
-                        inserted_len = word_char_count;
-                    } else if detail.chars().last().map(|c| c == ' ').unwrap_or_default() {
-                        texts[pos].order_item_detail.set([detail, button.word.clone()].concat());
-                        inserted_len = word_char_count;
-                    } else if text_pos == 0 {
-                        texts[pos].order_item_detail.set([detail, button.separator.clone(), button.word.clone()].concat());
-                        inserted_len = word_char_count + separator_char_count;
-                    } else {
-                        let clamp_pos = if text_pos > detail_char_count {detail_char_count} else {text_pos};
-                        let str_index = detail.char_indices().nth(clamp_pos).map(|(i,_)|i).unwrap_or(detail.len());
-                        texts[pos].order_item_detail.set([&detail[..str_index], &button.separator, &button.word, &detail[str_index..]].concat());
-                        inserted_len = word_char_count + separator_char_count;
+                    let (result_text, result_pos) = button.insert_at_position(&detail, text_pos);
+                    textarea.set_value(&result_text);
+                    order_items_ref[pos].order_item_detail.set(result_text);
+                    if let Err(e) = textarea.focus() {
+                        app.show_jsvalue_error_message(e);
                     }
-                    let new_pos = (text_pos as u32 + inserted_len as u32).saturating_sub(button.minus_from_end);
-                    let focus = Timeout::new(0, move || {
-                        if let Err(e) = textarea.set_selection_range(new_pos, new_pos) {
-                            app.show_jsvalue_error_message(e);
-                        }
-                        if let Err(e) = textarea.focus() {
-                            app.show_jsvalue_error_message(e);
-                        }
-                    });
-                    focus.forget();
+                    if let Err(e) = textarea.set_selection_range(result_pos, result_pos) {
+                        app.show_jsvalue_error_message(e);
+                    }
                 }
             }),
         );
         update.forget();
+    }
+
+    // return (result text, result cursor position)
+    pub fn insert_at_position(&self, old_text: &str, current_position: usize) -> (String, u32) {
+        let word_char_count = self.word.chars().count() as u32;
+        if old_text.is_empty() {
+            // new
+            (self.word.clone(), word_char_count.saturating_sub(self.minus_from_end))
+        } else {
+            // concat old with separator + new at current position
+            let old_text_char_count = old_text.chars().count();
+            let separator_char_count = self.separator.chars().count();
+            let clamp_pos = if current_position > old_text_char_count { old_text_char_count } else { current_position };
+            // change chars position to bytes index
+            let str_index = old_text.char_indices().nth(clamp_pos).map(|(i, _)| i).unwrap_or(old_text.len());
+            let result_text = [&old_text[..str_index], &self.separator, &self.word, &old_text[str_index..]].concat();
+            let result_pos = ((clamp_pos + separator_char_count) as u32 + word_char_count).saturating_sub(self.minus_from_end);
+
+            (result_text, result_pos)
+        }
     }
 }
 

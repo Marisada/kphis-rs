@@ -16,4 +16,4 @@ docker --version >nul 2>&1 && (
 
 :: we use 1 thread for testing
 :run
-cargo test api -p kphis-api-router --lib --tests -- --ignored --test-threads=1
+cargo test api -p kphis-api-router --lib --tests -- --ignored --nocapture --test-threads=1

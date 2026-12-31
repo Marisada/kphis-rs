@@ -14,6 +14,7 @@ CREATE TABLE `kphis`.`ipd_focus_note` (
 	`fcnote_date` DATE DEFAULT NULL,
 	`fcnote_time` TIME DEFAULT NULL,
 	`fcnote_patient_type` VARCHAR(2) DEFAULT NULL,
+	`draft` VARCHAR(1) DEFAULT NULL,
 	`ward` VARCHAR(4) CHARACTER SET tis620 COLLATE 'tis620_thai_ci' DEFAULT NULL,
 	`create_user` VARCHAR(250) CHARACTER SET tis620 COLLATE 'tis620_thai_ci' DEFAULT NULL,
 	`create_datetime` DATETIME DEFAULT NULL,

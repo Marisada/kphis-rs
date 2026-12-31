@@ -3,6 +3,7 @@ mod gadget;
 mod med_reconcile;
 mod modal;
 mod nurse_note;
+mod order;
 mod order_form;
 mod vital_sign;
 

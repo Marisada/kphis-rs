@@ -94,6 +94,25 @@ pub async fn load_and_save_app_asset_from_db(
     hosxp: &str,
     kphis: &str,
 ) -> Result<(AppAsset, Vec<u8>, bool), AppError> {
+    let asset = load_app_asset_from_db(fcnote_patient_types, pool, hosxp, kphis).await?;
+
+    let bytes = bitcode::encode(&asset);
+    if let Err(e) = tokio::fs::write(SAVE_FILE, &bytes).await {
+        tracing::warn!("Error save app assets to {} failure: {}", SAVE_FILE, e);
+    } else {
+        tracing::debug!("App assets cached and saved to {}", SAVE_FILE);
+    }
+
+    Ok((asset, bytes, false))
+}
+
+pub async fn load_app_asset_from_db(
+    // special item from config, may be bundle in the future
+    fcnote_patient_types: &[ColorSelectOption],
+    pool: &Pool<MySql>,
+    hosxp: &str,
+    kphis: &str,
+) -> Result<AppAsset, AppError> {
     let er_bed_select_options = query::get_color_select_options(&sql::get_er_bed_select_option(kphis), pool).await?;
     let er_patient_status_select_options = query::get_select_option_u32_key(&sql::get_er_patient_status_select_option(kphis), pool).await?;
     let er_dch_type_select_options = query::get_select_option_u32_key(&sql::get_er_dch_type_select_option(kphis), pool).await?;
@@ -186,14 +205,7 @@ pub async fn load_and_save_app_asset_from_db(
         drugusages,
     };
 
-    let bytes = bitcode::encode(&asset);
-    if let Err(e) = tokio::fs::write(SAVE_FILE, &bytes).await {
-        tracing::warn!("Error save app assets to {} failure: {}", SAVE_FILE, e);
-    } else {
-        tracing::debug!("App assets cached and saved to {}", SAVE_FILE);
-    }
-
-    Ok((asset, bytes, false))
+    Ok(asset)
 }
 
 #[cfg(test)]
@@ -567,6 +579,39 @@ mod tests {
         sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/insert/kphis/ipd_vs_stage_of_change.sql")).execute(&tester.db_pool).await.unwrap();
 
         let found = query::get_select_option_u32_key(&sql::get_stage_of_change_select_option(&tester.kphis),&tester.db_pool).await.unwrap();
+        assert!(!found.is_empty());
+    }
+
+    #[tokio::test]
+    #[ignore]
+    async fn sqlx_get_refer_type_select_option() {
+        let tester = MySqlTester::new_hosxp().await;
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/create/hosxp/refer_type.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/insert/hosxp/refer_type.sql")).execute(&tester.db_pool).await.unwrap();
+
+        let found = query::get_select_option_i32_key(&sql::get_refer_type_select_option(&tester.hosxp),&tester.db_pool).await.unwrap();
+        assert!(!found.is_empty());
+    }
+
+    #[tokio::test]
+    #[ignore]
+    async fn sqlx_get_refer_cause_select_option() {
+        let tester = MySqlTester::new_hosxp().await;
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/create/hosxp/refer_cause.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/insert/hosxp/refer_cause.sql")).execute(&tester.db_pool).await.unwrap();
+
+        let found = query::get_select_option_i32_key(&sql::get_refer_cause_select_option(&tester.hosxp),&tester.db_pool).await.unwrap();
+        assert!(!found.is_empty());
+    }
+
+    #[tokio::test]
+    #[ignore]
+    async fn sqlx_get_moph_refer_point_select_option() {
+        let tester = MySqlTester::new_hosxp().await;
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/create/hosxp/refer_point_list.sql")).execute(&tester.db_pool).await.unwrap();
+        sqlx::query(include_str!("../../kphis-sqlx-tester/test_sqls/insert/hosxp/refer_point_list.sql")).execute(&tester.db_pool).await.unwrap();
+
+        let found = query::get_select_option(&sql::get_refer_point_select_option(&tester.hosxp),&tester.db_pool).await.unwrap();
         assert!(!found.is_empty());
     }
 

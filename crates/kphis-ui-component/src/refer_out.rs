@@ -59,7 +59,12 @@ enum Tab {
 pub struct ReferOutCpn {
     active_tab: Mutable<Tab>,
     changed: Mutable<bool>,
-    checked: Mutable<bool>,
+
+    checked_referout: Mutable<bool>,
+    checked_refernote: Mutable<bool>,
+
+    selected_referout: Mutable<Option<Rc<HisReferOutData>>>,
+    selected_refernote: Mutable<Option<Rc<ReferNote>>>,
 
     patient: Mutable<Option<Rc<PatientInfo>>>,
 
@@ -160,15 +165,17 @@ impl ReferOutCpn {
                 let mut lock = page.referouts.lock_mut();
                 lock.clear();
                 let has_response = !responses.is_empty();
-                page.checked.set_neq(has_response);
-                if has_response {
-                    if auto_set && let Some(first) = responses.first() {
+                page.checked_referout.set_neq(has_response);
+                if auto_set {
+                    if let Some(first) = responses.first() {
                         page.set_referout(first);
+                        page.selected_referout.set(Some(Rc::new(first.to_owned())));
+                    } else {
+                        page.set_new();
+                        page.selected_referout.set(None);
                     }
-                    lock.extend(responses.into_iter().map(Rc::new));
-                } else {
-                    page.set_new();
                 }
+                lock.extend(responses.into_iter().map(Rc::new));
             }
             Err(e) => {
                 app.alert_app_error(&e).await;
@@ -195,15 +202,17 @@ impl ReferOutCpn {
                 let mut lock = page.refernotes.lock_mut();
                 lock.clear();
                 let has_response = !responses.is_empty();
-                page.checked.set_neq(has_response);
-                if has_response {
-                    if auto_set && let Some(first) = responses.first() {
+                page.checked_refernote.set_neq(has_response);
+                if auto_set {
+                    if let Some(first) = responses.first() {
                         page.set_refernote(first);
+                        page.selected_refernote.set(Some(Rc::new(first.to_owned())));
+                    } else {
+                        page.set_new();
+                        page.selected_refernote.set(None);
                     }
-                    lock.extend(responses.into_iter().map(Rc::new));
-                } else {
-                    page.set_new();
                 }
+                lock.extend(responses.into_iter().map(Rc::new));
             }
             Err(e) => {
                 app.alert_app_error(&e).await;
@@ -1070,8 +1079,10 @@ impl ReferOutCpn {
                                     page.active_tab.set_neq(Tab::ReferOut);
                                     if let Some(first) = page.referouts.lock_ref().first() {
                                         page.set_referout(&first);
+                                        page.selected_referout.set(Some(first.to_owned()));
                                     } else {
                                         page.set_new();
+                                        page.selected_referout.set(None);
                                     }
                                 }))
                             }),
@@ -1085,8 +1096,10 @@ impl ReferOutCpn {
                                     page.active_tab.set_neq(Tab::ReferNote);
                                     if let Some(first) = page.refernotes.lock_ref().first() {
                                         page.set_refernote(&first);
+                                        page.selected_refernote.set(Some(first.to_owned()));
                                     } else {
                                         page.set_new();
+                                        page.selected_refernote.set(None);
                                     }
                                 }))
                             }),
@@ -1126,26 +1139,33 @@ impl ReferOutCpn {
                     .class(class::ROW_T)
                     .child(html!("div", {
                         .class("col")
-                        .child_signal(page.patient.signal_cloned().map(clone!(app, page => move |opt| {
-                            opt.map(|patient| {
+                        .child_signal(map_ref! {
+                            let patient = page.patient.signal_cloned(),
+                            let selected = page.selected_refernote.signal_cloned() =>
+                            (patient.clone(), selected.clone())
+                        }.map(clone!(app, page => move |(patient_opt, selected_opt)| {
+                            if let (Some(patient), Some(refernote)) = (patient_opt, selected_opt) {
                                 let vnan = patient.visit_type.vnan().to_owned();
-                                html!("div",{
+                                let data = vec![refernote];
+                                Some(html!("div",{
                                     .class(class::FLOAT_RR)
                                     .children(PdfButtons::buttons(
                                         PdfButtons::new(
                                             TypstReport::from_system_with_coercion(SystemReport::ReferNote, &app.state().report_coercions()),
                                             Mutable::new(vnan.clone()),
-                                            page.checked.clone(),
+                                            page.checked_refernote.clone(),
                                             page.changed.clone(),
                                             clone!(page => move || {serde_json::json!({
                                                 "id": vnan,
                                                 "patient": patient,
-                                                "refernote": page.refernotes.lock_ref().to_vec(),
+                                                "refernote": data,
                                             }).to_string()})
                                         ), "PDF", None, app.clone()
                                     ))
-                                })
-                            })
+                                }))
+                            } else {
+                                None
+                            }
                         })))
                         .child_signal(page.refernote_id.signal().map(clone!(page => move |refernote_id| {
                             (refernote_id > 0).then(|| {
@@ -1191,6 +1211,7 @@ impl ReferOutCpn {
                                 .text(&note.refer_hospcode_name.clone().unwrap_or(String::from("ไม่ระบุ รพ.")))
                                 .event(clone!(page => move |_:events::Click| {
                                     page.set_refernote(&note);
+                                    page.selected_refernote.set(Some(note.to_owned()));
                                 }))
                             })
                         })))
@@ -1257,26 +1278,33 @@ impl ReferOutCpn {
                                 })
                             })
                         })))
-                        .child_signal(page.patient.signal_cloned().map(clone!(app, page => move |opt| {
-                            opt.map(|patient| {
+                        .child_signal(map_ref! {
+                            let patient = page.patient.signal_cloned(),
+                            let selected = page.selected_referout.signal_cloned() =>
+                            (patient.clone(), selected.clone())
+                        }.map(clone!(app, page => move |(patient_opt, selected_opt)| {
+                            if let (Some(patient), Some(referout)) = (patient_opt, selected_opt) {
                                 let vnan = patient.visit_type.vnan().to_owned();
-                                html!("div",{
+                                let data = vec![referout];
+                                Some(html!("div",{
                                     .class(class::FLOAT_RR)
                                     .children(PdfButtons::buttons(
                                         PdfButtons::new(
                                             TypstReport::from_system_with_coercion(SystemReport::ReferOut, &app.state().report_coercions()),
                                             Mutable::new(vnan.clone()),
-                                            page.checked.clone(),
+                                            page.checked_referout.clone(),
                                             page.changed.clone(),
                                             clone!(page => move || {serde_json::json!({
                                                 "id": vnan,
                                                 "patient": patient,
-                                                "referout": page.referouts.lock_ref().to_vec(),
+                                                "referout": data,
                                             }).to_string()})
                                         ), "Refer Out", None, app.clone()
                                     ))
-                                })
-                            })
+                                }))
+                            } else {
+                                None
+                            }
                         })))
                         .child_signal(page.referout_id.signal().map(clone!(page => move |referout_id| {
                             (referout_id > 0).then(|| {
@@ -1331,6 +1359,7 @@ impl ReferOutCpn {
                                 })
                                 .event(clone!(page => move |_:events::Click| {
                                     page.set_referout(&data);
+                                    page.selected_referout.set(Some(data.to_owned()));
                                 }))
                             })
                         })))

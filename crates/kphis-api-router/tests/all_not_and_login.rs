@@ -33,8 +33,11 @@ async fn api_all_not_and_login() {
     // test all NOT LOG-IN
     api_all_run(&server, StatusCode::UNAUTHORIZED).await;
 
+    println!("");
+    println!("Login user..");
     let user = login(&server).await;
     server.add_header("Authorization", &["bearer ", &user.token].concat());
+    println!("");
 
     // test all LOG-IN
     api_all_run(&server, StatusCode::OK).await;
@@ -68,6 +71,7 @@ async fn api_all_run(server: &TestServer, status_code: StatusCode) {
 
 #[rustfmt::skip]
 async fn api_all_match(ep: EndPoint, server: &TestServer, status_code: StatusCode) {
+    println!("Test {:?}, expect {:?}", &ep, status_code);
     match ep {
         EndPoint::AvatarOpdEr => {
             // avatar::get_avatar_opd_er

@@ -6,7 +6,7 @@ use pasetors::{
     Public,
     keys::AsymmetricPublicKey,
     token::UntrustedToken,
-    version4::{PublicToken, V4},
+    version6::{PublicToken, V6},
 };
 use std::rc::Rc;
 
@@ -242,13 +242,13 @@ fn get_claim_and_verify(token: &str, key: &str, earlier_second: i64) -> Result<C
 // integration test at tests/src/token.rs
 pub fn get_claim_encoded_key_public(token: &str, key: &str) -> Result<Claims, AppError> {
     let key_vec = general_purpose::URL_SAFE_NO_PAD.decode(key).map_err(|e| Source::Base64.to_error(401, e, "Verify Token"))?;
-    let public_key = AsymmetricPublicKey::<V4>::from(&key_vec).map_err(|_e| AppError::app_401("Verify Token"))?;
+    let public_key = AsymmetricPublicKey::<V6>::from(&key_vec).map_err(|_e| AppError::app_401("Verify Token"))?;
 
     get_claim_public(token, &public_key)
 }
 
-fn get_claim_public(token: &str, public_key: &AsymmetricPublicKey<V4>) -> Result<Claims, AppError> {
-    let untrusted_token = UntrustedToken::<Public, V4>::try_from(token).map_err(|_e| AppError::app_401("Verify Token"))?;
+fn get_claim_public(token: &str, public_key: &AsymmetricPublicKey<V6>) -> Result<Claims, AppError> {
+    let untrusted_token = UntrustedToken::<Public, V6>::try_from(token).map_err(|_e| AppError::app_401("Verify Token"))?;
     let trusted_token = PublicToken::verify(public_key, &untrusted_token, None, Some(SERVER_ENTITY.as_bytes())).map_err(|_e| AppError::app_401("Verify Token"))?;
 
     let claims_string = trusted_token.payload();

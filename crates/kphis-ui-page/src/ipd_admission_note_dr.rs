@@ -2569,7 +2569,7 @@ impl IpdAdmissionNoteDrPage {
                     .children([
                         html!("span", {
                             .class("col-sm-5")
-                            .child(html!("B", {.text("อาชีพ (จากแบบประเมินแบบแผนสุขภาพ)")}))
+                            .child(html!("b", {.text("อาชีพ (จากแบบประเมินแบบแผนสุขภาพ)")}))
                         }),
                         html!("div", {
                             .class("col-sm-6")
@@ -3248,7 +3248,7 @@ impl IpdAdmissionNoteDrPage {
                     .child(html!("span", {
                         .class("col-sm-12")
                         .children([
-                            html!("B", {.text("ประวัติด้านสูตินรีเวชกรรม ")}),
+                            html!("b", {.text("ประวัติด้านสูตินรีเวชกรรม ")}),
                             html!("button", {
                                 .attr("type", "button")
                                 .class(class::BTN_R_BLUE)
@@ -4949,7 +4949,7 @@ impl IpdAdmissionNoteDrPage {
                     .child(html!("span", {
                         .class("col-sm-12")
                         .children([
-                            html!("B", {.text("ประวัติด้านสุขภาพจิตและสารเสพติด ")}),
+                            html!("b", {.text("ประวัติด้านสุขภาพจิตและสารเสพติด ")}),
                             html!("button", {
                                 .attr("type", "button")
                                 .class(class::BTN_R_BLUE)

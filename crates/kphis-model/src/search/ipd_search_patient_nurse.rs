@@ -121,10 +121,10 @@ pub struct IpdSearchPatientNurseResponse {
     pub consult_reply_name: Option<String>,
     #[Demo(value = r#"Some(String::from("2023-12-31 23:59:59|36.0|102|20|110|N|N|1|1|1|92|||1|||5.6|4|5|6||"))"#)]
     pub ews_concat: Option<String>,
-    #[Demo(value = r#"Some(String::from("1"))"#)]
-    pub max_fcnote_patient_type: Option<String>,
-    #[Demo(value = r#"Some(datetime!(2023-12-31 23:59:59))"#)]
-    pub max_fcnote_datetime: Option<PrimitiveDateTime>,
+    #[Demo(value = r#"Some(String::from("2a|2026-12-04|10:26:30.0|Y"))"#)]
+    pub max_fcnote_concat: Option<String>,
+    #[Demo(value = "true")]
+    pub fcnote_draft_exists: bool,
     #[Demo(value = r#"Some(datetime!(2023-12-31 23:59:59))"#)]
     pub max_order_datetime: Option<PrimitiveDateTime>,
     /// ward passcode status
