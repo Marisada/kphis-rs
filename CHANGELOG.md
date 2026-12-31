@@ -1,3 +1,5 @@
+> - Add display watermark
+
 ## 0.5.3 (2026-12-01)
 > - Fix `OnChange` + `OnKeyDown` event in the same input box to call the API twice
 > - Add `Observe` to vital-sign UI component

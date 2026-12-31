@@ -502,6 +502,10 @@ We use cron-job to make sure HOSxP triggers always exists (HOSxP will clear trig
     - We use `cache-control: no-store` response header for all response to prevent storing response in browser's disk cache
     - `Clear Caches and Reload` button will clear `Cache Storage`, `/volume/app_asset.bin` and call `location.reload(true)` in browser
 
+### Watermark
+- Edit screen watermark at `crates/kphis-frontend/src/router.rs::router_inner()` and `crates/kphis-model/src/app.rs::AppState::watermark_image_url()`
+- Edit PDF watermark at `volume/pwa/templates/utils.typ::watermark()`, `crates/kphis-api-core/src/pdf/runtime.rs::SystemWorld::compile()` and `crates/kphis-typst-worker/src/runtime.rs::SystemWorld::complie()`
+
 ### SSE message
 - 4 message type:
     1. `private`: send to single user
